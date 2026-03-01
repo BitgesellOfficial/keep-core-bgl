@@ -4,12 +4,11 @@ import (
 	"context"
 	"encoding/hex"
 	"fmt"
-	"github.com/keep-network/keep-core/pkg/beacon/event"
-
 	bn256 "github.com/ethereum/go-ethereum/crypto/bn256/cloudflare"
 	"github.com/ipfs/go-log/v2"
 	beaconchain "github.com/keep-network/keep-core/pkg/beacon/chain"
-	"github.com/keep-network/keep-core/pkg/beacon/dkg"
+	"github.com/keep-network/keep-core/pkg/beacon/dkg/signer"
+	"github.com/keep-network/keep-core/pkg/beacon/event"
 	"github.com/keep-network/keep-core/pkg/bls"
 	"github.com/keep-network/keep-core/pkg/chain"
 	"github.com/keep-network/keep-core/pkg/net"
@@ -36,8 +35,9 @@ func SignAndSubmit(
 	beaconChain beaconchain.Interface,
 	previousEntryBytes []byte,
 	honestThreshold int,
-	signer *dkg.ThresholdSigner,
+	signer *signer.ThresholdSigner,
 	startBlockHeight uint64,
+	operatingGroupMembersIDs []group.MemberIndex,
 ) error {
 	ctx, cancelCtx := context.WithCancel(context.Background())
 	defer cancelCtx()
@@ -84,6 +84,7 @@ func SignAndSubmit(
 	// shares is equal to the honest threshold. Message loop will be also
 	// terminated if an other member submits the result or the relay entry
 	// timeout block is reached.
+	timeout := false
 	for len(receivedValidShares) < honestThreshold {
 		select {
 		case netMessage := <-receiveChannel:
@@ -126,11 +127,13 @@ func SignAndSubmit(
 			)
 			return nil
 		case blockNumber := <-relayEntryTimeoutChannel:
-			return fmt.Errorf(
+			logger.Errorf(
 				"relay entry timed out at block [%v]; received [%v] valid signature shares",
 				blockNumber,
 				len(receivedValidShares),
 			)
+			timeout = true
+			continue
 		}
 	}
 
@@ -157,6 +160,8 @@ func SignAndSubmit(
 		startBlockHeight,
 		relayEntrySubmittedChannel,
 		relayEntryTimeoutChannel,
+		operatingGroupMembersIDs,
+		timeout,
 	)
 }
 
@@ -214,7 +219,7 @@ func extractAndValidateShare(
 
 func completeSignature(
 	logger log.StandardLogger,
-	signer *dkg.ThresholdSigner,
+	signer *signer.ThresholdSigner,
 	shares map[group.MemberIndex]*bn256.G1,
 	honestThreshold int,
 ) (*bn256.G1, error) {

@@ -3,6 +3,7 @@ package result
 import (
 	"fmt"
 	"github.com/ipfs/go-log/v2"
+	"github.com/keep-network/keep-core/pkg/beacon/registry"
 
 	beaconchain "github.com/keep-network/keep-core/pkg/beacon/chain"
 	"github.com/keep-network/keep-core/pkg/beacon/event"
@@ -57,6 +58,9 @@ func (sm *SubmittingMember) SubmitDKGResult(
 	chainRelay beaconchain.Interface,
 	blockCounter chain.BlockCounter,
 	startBlockHeight uint64,
+	operatingMemberIndexes []group.MemberIndex,
+	groupSelectionResult *beaconchain.GroupSelectionResult,
+	groupRegistry *registry.Groups,
 ) error {
 	config := chainRelay.GetConfig()
 
@@ -75,22 +79,23 @@ func (sm *SubmittingMember) SubmitDKGResult(
 	onSubmittedResultChan := make(chan uint64)
 
 	subscription := chainRelay.OnDKGResultSubmitted(
-		func(event *event.DKGResultSubmission) {
+		func(event *event.DKGResultSubmitted) {
 			onSubmittedResultChan <- event.BlockNumber
 		},
 	)
 	defer subscription.Unsubscribe()
 
-	alreadySubmitted, err := chainRelay.IsGroupRegistered(result.GroupPublicKey)
-	if err != nil {
-		return fmt.Errorf(
-			"could not check if the result is already submitted: [%w]",
-			err,
-		)
-	}
+	//alreadySubmitted, err := chainRelay.IsGroupRegistered(result.GroupPublicKey)
+	//if err != nil {
+	//	return fmt.Errorf(
+	//		"could not check if the result is already submitted: [%w]",
+	//		err,
+	//	)
+	//}
+	//if alreadySubmitted {return nil}
+	// use local group registry to check
 
-	// Someone who was ahead of us in the queue submitted the result. Giving up.
-	if alreadySubmitted {
+	if len(groupRegistry.GetGroup(result.GroupPublicKey)) > 0 {
 		return nil
 	}
 
@@ -130,6 +135,8 @@ func (sm *SubmittingMember) SubmitDKGResult(
 				sm.index,
 				result,
 				signatures,
+				operatingMemberIndexes,
+				groupSelectionResult,
 			)
 		case blockNumber := <-onSubmittedResultChan:
 			sm.logger.Infof(

@@ -64,7 +64,7 @@ func NewHash(hash []byte, byteOrder ByteOrder) (Hash, error) {
 // ComputeHash computes the Hash for the provided data.
 func ComputeHash(data []byte) Hash {
 	first := sha256.Sum256(data)
-	return sha256.Sum256(first[:])
+	return first //once sha256 for BGL
 }
 
 // String returns the unprefixed hexadecimal string representation of the Hash

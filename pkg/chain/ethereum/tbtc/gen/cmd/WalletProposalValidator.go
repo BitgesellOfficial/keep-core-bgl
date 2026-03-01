@@ -49,12 +49,12 @@ func init() {
 
 	WalletProposalValidatorCommand.AddCommand(
 		wpvBridgeCommand(),
-		wpvDEPOSITMINAGECommand(),
-		wpvDEPOSITREFUNDSAFETYMARGINCommand(),
-		wpvDEPOSITSWEEPMAXSIZECommand(),
-		wpvREDEMPTIONMAXSIZECommand(),
-		wpvREDEMPTIONREQUESTMINAGECommand(),
-		wpvREDEMPTIONREQUESTTIMEOUTSAFETYMARGINCommand(),
+		wpvDepositMinAgeCommand(),
+		wpvDepositRefundSafetyMarginCommand(),
+		wpvDepositSweepMaxSizeCommand(),
+		wpvRedemptionMaxSizeCommand(),
+		wpvRedemptionRequestMinAgeCommand(),
+		wpvRedemptionRequestTimeoutSafetyMarginCommand(),
 		wpvValidateHeartbeatProposalCommand(),
 		wpvValidateMovedFundsSweepProposalCommand(),
 		wpvValidateMovingFundsProposalCommand(),
@@ -100,12 +100,12 @@ func wpvBridge(c *cobra.Command, args []string) error {
 	return nil
 }
 
-func wpvDEPOSITMINAGECommand() *cobra.Command {
+func wpvDepositMinAgeCommand() *cobra.Command {
 	c := &cobra.Command{
 		Use:                   "d-e-p-o-s-i-t-m-i-n-a-g-e",
-		Short:                 "Calls the view method dEPOSITMINAGE on the WalletProposalValidator contract.",
+		Short:                 "Calls the view method depositMinAge on the WalletProposalValidator contract.",
 		Args:                  cmd.ArgCountChecker(0),
-		RunE:                  wpvDEPOSITMINAGE,
+		RunE:                  wpvDepositMinAge,
 		SilenceUsage:          true,
 		DisableFlagsInUseLine: true,
 	}
@@ -115,13 +115,13 @@ func wpvDEPOSITMINAGECommand() *cobra.Command {
 	return c
 }
 
-func wpvDEPOSITMINAGE(c *cobra.Command, args []string) error {
+func wpvDepositMinAge(c *cobra.Command, args []string) error {
 	contract, err := initializeWalletProposalValidator(c)
 	if err != nil {
 		return err
 	}
 
-	result, err := contract.DEPOSITMINAGEAtBlock(
+	result, err := contract.DepositMinAgeAtBlock(
 		cmd.BlockFlagValue.Int,
 	)
 
@@ -134,12 +134,12 @@ func wpvDEPOSITMINAGE(c *cobra.Command, args []string) error {
 	return nil
 }
 
-func wpvDEPOSITREFUNDSAFETYMARGINCommand() *cobra.Command {
+func wpvDepositRefundSafetyMarginCommand() *cobra.Command {
 	c := &cobra.Command{
 		Use:                   "d-e-p-o-s-i-t-r-e-f-u-n-d-s-a-f-e-t-y-m-a-r-g-i-n",
-		Short:                 "Calls the view method dEPOSITREFUNDSAFETYMARGIN on the WalletProposalValidator contract.",
+		Short:                 "Calls the view method depositRefundSafetyMargin on the WalletProposalValidator contract.",
 		Args:                  cmd.ArgCountChecker(0),
-		RunE:                  wpvDEPOSITREFUNDSAFETYMARGIN,
+		RunE:                  wpvDepositRefundSafetyMargin,
 		SilenceUsage:          true,
 		DisableFlagsInUseLine: true,
 	}
@@ -149,13 +149,13 @@ func wpvDEPOSITREFUNDSAFETYMARGINCommand() *cobra.Command {
 	return c
 }
 
-func wpvDEPOSITREFUNDSAFETYMARGIN(c *cobra.Command, args []string) error {
+func wpvDepositRefundSafetyMargin(c *cobra.Command, args []string) error {
 	contract, err := initializeWalletProposalValidator(c)
 	if err != nil {
 		return err
 	}
 
-	result, err := contract.DEPOSITREFUNDSAFETYMARGINAtBlock(
+	result, err := contract.DepositRefundSafetyMarginAtBlock(
 		cmd.BlockFlagValue.Int,
 	)
 
@@ -168,12 +168,12 @@ func wpvDEPOSITREFUNDSAFETYMARGIN(c *cobra.Command, args []string) error {
 	return nil
 }
 
-func wpvDEPOSITSWEEPMAXSIZECommand() *cobra.Command {
+func wpvDepositSweepMaxSizeCommand() *cobra.Command {
 	c := &cobra.Command{
 		Use:                   "d-e-p-o-s-i-t-s-w-e-e-p-m-a-x-s-i-z-e",
-		Short:                 "Calls the view method dEPOSITSWEEPMAXSIZE on the WalletProposalValidator contract.",
+		Short:                 "Calls the view method depositSweepMaxSize on the WalletProposalValidator contract.",
 		Args:                  cmd.ArgCountChecker(0),
-		RunE:                  wpvDEPOSITSWEEPMAXSIZE,
+		RunE:                  wpvDepositSweepMaxSize,
 		SilenceUsage:          true,
 		DisableFlagsInUseLine: true,
 	}
@@ -183,13 +183,13 @@ func wpvDEPOSITSWEEPMAXSIZECommand() *cobra.Command {
 	return c
 }
 
-func wpvDEPOSITSWEEPMAXSIZE(c *cobra.Command, args []string) error {
+func wpvDepositSweepMaxSize(c *cobra.Command, args []string) error {
 	contract, err := initializeWalletProposalValidator(c)
 	if err != nil {
 		return err
 	}
 
-	result, err := contract.DEPOSITSWEEPMAXSIZEAtBlock(
+	result, err := contract.DepositSweepMaxSizeAtBlock(
 		cmd.BlockFlagValue.Int,
 	)
 
@@ -202,12 +202,12 @@ func wpvDEPOSITSWEEPMAXSIZE(c *cobra.Command, args []string) error {
 	return nil
 }
 
-func wpvREDEMPTIONMAXSIZECommand() *cobra.Command {
+func wpvRedemptionMaxSizeCommand() *cobra.Command {
 	c := &cobra.Command{
 		Use:                   "r-e-d-e-m-p-t-i-o-n-m-a-x-s-i-z-e",
-		Short:                 "Calls the view method rEDEMPTIONMAXSIZE on the WalletProposalValidator contract.",
+		Short:                 "Calls the view method redemptionMaxSize on the WalletProposalValidator contract.",
 		Args:                  cmd.ArgCountChecker(0),
-		RunE:                  wpvREDEMPTIONMAXSIZE,
+		RunE:                  wpvRedemptionMaxSize,
 		SilenceUsage:          true,
 		DisableFlagsInUseLine: true,
 	}
@@ -217,13 +217,13 @@ func wpvREDEMPTIONMAXSIZECommand() *cobra.Command {
 	return c
 }
 
-func wpvREDEMPTIONMAXSIZE(c *cobra.Command, args []string) error {
+func wpvRedemptionMaxSize(c *cobra.Command, args []string) error {
 	contract, err := initializeWalletProposalValidator(c)
 	if err != nil {
 		return err
 	}
 
-	result, err := contract.REDEMPTIONMAXSIZEAtBlock(
+	result, err := contract.RedemptionMaxSizeAtBlock(
 		cmd.BlockFlagValue.Int,
 	)
 
@@ -236,12 +236,12 @@ func wpvREDEMPTIONMAXSIZE(c *cobra.Command, args []string) error {
 	return nil
 }
 
-func wpvREDEMPTIONREQUESTMINAGECommand() *cobra.Command {
+func wpvRedemptionRequestMinAgeCommand() *cobra.Command {
 	c := &cobra.Command{
 		Use:                   "r-e-d-e-m-p-t-i-o-n-r-e-q-u-e-s-t-m-i-n-a-g-e",
-		Short:                 "Calls the view method rEDEMPTIONREQUESTMINAGE on the WalletProposalValidator contract.",
+		Short:                 "Calls the view method redemptionRequestMinAge on the WalletProposalValidator contract.",
 		Args:                  cmd.ArgCountChecker(0),
-		RunE:                  wpvREDEMPTIONREQUESTMINAGE,
+		RunE:                  wpvRedemptionRequestMinAge,
 		SilenceUsage:          true,
 		DisableFlagsInUseLine: true,
 	}
@@ -251,13 +251,13 @@ func wpvREDEMPTIONREQUESTMINAGECommand() *cobra.Command {
 	return c
 }
 
-func wpvREDEMPTIONREQUESTMINAGE(c *cobra.Command, args []string) error {
+func wpvRedemptionRequestMinAge(c *cobra.Command, args []string) error {
 	contract, err := initializeWalletProposalValidator(c)
 	if err != nil {
 		return err
 	}
 
-	result, err := contract.REDEMPTIONREQUESTMINAGEAtBlock(
+	result, err := contract.RedemptionRequestMinAgeAtBlock(
 		cmd.BlockFlagValue.Int,
 	)
 
@@ -270,12 +270,12 @@ func wpvREDEMPTIONREQUESTMINAGE(c *cobra.Command, args []string) error {
 	return nil
 }
 
-func wpvREDEMPTIONREQUESTTIMEOUTSAFETYMARGINCommand() *cobra.Command {
+func wpvRedemptionRequestTimeoutSafetyMarginCommand() *cobra.Command {
 	c := &cobra.Command{
 		Use:                   "r-e-d-e-m-p-t-i-o-n-r-e-q-u-e-s-t-t-i-m-e-o-u-t-s-a-f-e-t-y-m-a-r-g-i-n",
-		Short:                 "Calls the view method rEDEMPTIONREQUESTTIMEOUTSAFETYMARGIN on the WalletProposalValidator contract.",
+		Short:                 "Calls the view method redemptionRequestTimeoutSafetyMargin on the WalletProposalValidator contract.",
 		Args:                  cmd.ArgCountChecker(0),
-		RunE:                  wpvREDEMPTIONREQUESTTIMEOUTSAFETYMARGIN,
+		RunE:                  wpvRedemptionRequestTimeoutSafetyMargin,
 		SilenceUsage:          true,
 		DisableFlagsInUseLine: true,
 	}
@@ -285,13 +285,13 @@ func wpvREDEMPTIONREQUESTTIMEOUTSAFETYMARGINCommand() *cobra.Command {
 	return c
 }
 
-func wpvREDEMPTIONREQUESTTIMEOUTSAFETYMARGIN(c *cobra.Command, args []string) error {
+func wpvRedemptionRequestTimeoutSafetyMargin(c *cobra.Command, args []string) error {
 	contract, err := initializeWalletProposalValidator(c)
 	if err != nil {
 		return err
 	}
 
-	result, err := contract.REDEMPTIONREQUESTTIMEOUTSAFETYMARGINAtBlock(
+	result, err := contract.RedemptionRequestTimeoutSafetyMarginAtBlock(
 		cmd.BlockFlagValue.Int,
 	)
 

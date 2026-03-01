@@ -3,6 +3,7 @@ package result
 import (
 	"bytes"
 	"context"
+	"github.com/keep-network/keep-core/pkg/beacon/registry"
 
 	beaconchain "github.com/keep-network/keep-core/pkg/beacon/chain"
 	"github.com/keep-network/keep-core/pkg/chain"
@@ -28,17 +29,18 @@ func PrePublicationBlocks() uint64 {
 //
 // State is part of phase 13 of the protocol.
 type resultSigningState struct {
-	channel      net.BroadcastChannel
-	beaconChain  beaconchain.Interface
-	blockCounter chain.BlockCounter
-
-	member *SigningMember
+	channel                net.BroadcastChannel
+	beaconChain            beaconchain.Interface
+	blockCounter           chain.BlockCounter
+	operatingMemberIndexes []group.MemberIndex
+	member                 *SigningMember
 
 	result *beaconchain.DKGResult
 
-	signatureMessages []*DKGResultHashSignatureMessage
-
+	signatureMessages       []*DKGResultHashSignatureMessage
+	groupSelectionResult    *beaconchain.GroupSelectionResult
 	signingStartBlockHeight uint64
+	groupRegistry           *registry.Groups
 }
 
 func (rss *resultSigningState) DelayBlocks() uint64 {
@@ -97,16 +99,19 @@ func (rss *resultSigningState) Receive(msg net.Message) error {
 func (rss *resultSigningState) Next() (state.SyncState, error) {
 	// set up the verification state, phase 13 part 2
 	return &signaturesVerificationState{
-		channel:           rss.channel,
-		beaconChain:       rss.beaconChain,
-		blockCounter:      rss.blockCounter,
-		member:            rss.member,
-		result:            rss.result,
-		signatureMessages: rss.signatureMessages,
-		validSignatures:   make(map[group.MemberIndex][]byte),
+		channel:                rss.channel,
+		beaconChain:            rss.beaconChain,
+		blockCounter:           rss.blockCounter,
+		operatingMemberIndexes: rss.operatingMemberIndexes,
+		member:                 rss.member,
+		result:                 rss.result,
+		signatureMessages:      rss.signatureMessages,
+		groupSelectionResult:   rss.groupSelectionResult,
+		validSignatures:        make(map[group.MemberIndex][]byte),
 		verificationStartBlockHeight: rss.signingStartBlockHeight +
 			rss.DelayBlocks() +
 			rss.ActiveBlocks(),
+		groupRegistry: rss.groupRegistry,
 	}, nil
 
 }
@@ -115,24 +120,29 @@ func (rss *resultSigningState) MemberIndex() group.MemberIndex {
 	return rss.member.index
 }
 
+func (rss *resultSigningState) OperatingMemberIndexes() []group.MemberIndex {
+	return rss.operatingMemberIndexes
+}
+
 // signaturesVerificationState is the state during which group members verify all validSignatures
 // that valid submitters sent over the broadcast channel in the previous state.
 // Valid validSignatures are added to the state.
 //
 // State is part of phase 13 of the protocol.
 type signaturesVerificationState struct {
-	channel      net.BroadcastChannel
-	beaconChain  beaconchain.Interface
-	blockCounter chain.BlockCounter
-
-	member *SigningMember
+	channel                net.BroadcastChannel
+	beaconChain            beaconchain.Interface
+	blockCounter           chain.BlockCounter
+	operatingMemberIndexes []group.MemberIndex
+	member                 *SigningMember
 
 	result *beaconchain.DKGResult
 
-	signatureMessages []*DKGResultHashSignatureMessage
-	validSignatures   map[group.MemberIndex][]byte
-
+	signatureMessages            []*DKGResultHashSignatureMessage
+	validSignatures              map[group.MemberIndex][]byte
+	groupSelectionResult         *beaconchain.GroupSelectionResult
 	verificationStartBlockHeight uint64
+	groupRegistry                *registry.Groups
 }
 
 func (svs *signaturesVerificationState) DelayBlocks() uint64 {
@@ -162,15 +172,18 @@ func (svs *signaturesVerificationState) Receive(msg net.Message) error {
 
 func (svs *signaturesVerificationState) Next() (state.SyncState, error) {
 	return &resultSubmissionState{
-		channel:      svs.channel,
-		beaconChain:  svs.beaconChain,
-		blockCounter: svs.blockCounter,
-		member:       NewSubmittingMember(svs.member.logger, svs.member.index),
-		result:       svs.result,
-		signatures:   svs.validSignatures,
+		channel:                svs.channel,
+		beaconChain:            svs.beaconChain,
+		blockCounter:           svs.blockCounter,
+		operatingMemberIndexes: svs.operatingMemberIndexes,
+		member:                 NewSubmittingMember(svs.member.logger, svs.member.index),
+		result:                 svs.result,
+		signatures:             svs.validSignatures,
+		groupSelectionResult:   svs.groupSelectionResult,
 		submissionStartBlockHeight: svs.verificationStartBlockHeight +
 			svs.DelayBlocks() +
 			svs.ActiveBlocks(),
+		groupRegistry: svs.groupRegistry,
 	}, nil
 
 }
@@ -179,21 +192,26 @@ func (svs *signaturesVerificationState) MemberIndex() group.MemberIndex {
 	return svs.member.index
 }
 
+func (svs *signaturesVerificationState) OperatingMemberIndexes() []group.MemberIndex {
+	return svs.operatingMemberIndexes
+}
+
 // resultSubmissionState is the state during which group members submit the dkg
 // result to the chain. This state concludes the DKG protocol.
 //
 // State covers, the final phase, phase 14 of the protocol.
 type resultSubmissionState struct {
-	channel      net.BroadcastChannel
-	beaconChain  beaconchain.Interface
-	blockCounter chain.BlockCounter
+	channel                net.BroadcastChannel
+	beaconChain            beaconchain.Interface
+	blockCounter           chain.BlockCounter
+	operatingMemberIndexes []group.MemberIndex
+	member                 *SubmittingMember
 
-	member *SubmittingMember
-
-	result     *beaconchain.DKGResult
-	signatures map[group.MemberIndex][]byte
-
+	result                     *beaconchain.DKGResult
+	signatures                 map[group.MemberIndex][]byte
+	groupSelectionResult       *beaconchain.GroupSelectionResult
 	submissionStartBlockHeight uint64
+	groupRegistry              *registry.Groups
 }
 
 func (rss *resultSubmissionState) DelayBlocks() uint64 {
@@ -215,6 +233,9 @@ func (rss *resultSubmissionState) Initiate(ctx context.Context) error {
 		rss.beaconChain,
 		rss.blockCounter,
 		rss.submissionStartBlockHeight,
+		rss.operatingMemberIndexes,
+		rss.groupSelectionResult,
+		rss.groupRegistry,
 	)
 }
 
@@ -229,4 +250,8 @@ func (rss *resultSubmissionState) Next() (state.SyncState, error) {
 
 func (rss *resultSubmissionState) MemberIndex() group.MemberIndex {
 	return rss.member.index
+}
+
+func (rss *resultSubmissionState) OperatingMemberIndexes() []group.MemberIndex {
+	return rss.operatingMemberIndexes
 }

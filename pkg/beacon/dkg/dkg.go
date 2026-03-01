@@ -3,10 +3,11 @@ package dkg
 import (
 	"bytes"
 	"fmt"
+	"github.com/ipfs/go-log/v2"
+	"github.com/keep-network/keep-core/pkg/beacon/dkg/signer"
+	"github.com/keep-network/keep-core/pkg/beacon/registry"
 	"math/big"
 	"sort"
-
-	"github.com/ipfs/go-log/v2"
 
 	beaconchain "github.com/keep-network/keep-core/pkg/beacon/chain"
 	dkgResult "github.com/keep-network/keep-core/pkg/beacon/dkg/result"
@@ -26,8 +27,9 @@ func ExecuteDKG(
 	beaconChain beaconchain.Interface,
 	channel net.BroadcastChannel,
 	membershipValidator *group.MembershipValidator,
-	selectedOperators []chain.Address,
-) (*ThresholdSigner, error) {
+	selectedOperators *beaconchain.GroupSelectionResult,
+	groupRegistry *registry.Groups,
+) (*signer.ThresholdSigner, error) {
 	beaconConfig := beaconChain.GetConfig()
 
 	blockCounter, err := beaconChain.BlockCounter()
@@ -64,9 +66,9 @@ func ExecuteDKG(
 
 	operatingMemberIndexes := gjkrResult.Group.OperatingMemberIndexes()
 
-	dkgResultChannel := make(chan *event.DKGResultSubmission)
+	dkgResultChannel := make(chan *event.DKGResultSubmitted)
 	dkgResultSubscription := beaconChain.OnDKGResultSubmitted(
-		func(event *event.DKGResultSubmission) {
+		func(event *event.DKGResultSubmitted) {
 			dkgResultChannel <- event
 		},
 	)
@@ -82,7 +84,9 @@ func ExecuteDKG(
 		channel,
 		beaconChain,
 		blockCounter,
+		selectedOperators,
 		startPublicationBlockHeight,
+		groupRegistry,
 	)
 	if err != nil {
 		// Result publication failed. It means that either the result this
@@ -110,7 +114,7 @@ func ExecuteDKG(
 	}
 
 	groupOperators, err := resolveGroupOperators(
-		selectedOperators,
+		selectedOperators.OperatorsAddresses,
 		operatingMemberIndexes,
 		beaconConfig,
 	)
@@ -118,13 +122,8 @@ func ExecuteDKG(
 		return nil, fmt.Errorf("failed to resolve group operators: [%v]", err)
 	}
 
-	return &ThresholdSigner{
-		memberIndex:          memberIndex,
-		groupPublicKey:       gjkrResult.GroupPublicKey,
-		groupPrivateKeyShare: gjkrResult.GroupPrivateKeyShare,
-		groupPublicKeyShares: gjkrResult.GroupPublicKeyShares(),
-		groupOperators:       groupOperators,
-	}, nil
+	thresholdSigner := signer.NewThresholdSigner(memberIndex, gjkrResult.GroupPublicKey, gjkrResult.GroupPrivateKeyShare, gjkrResult.GroupPublicKeyShares(), groupOperators)
+	return thresholdSigner, nil
 }
 
 // decideMemberFate decides what the member will do in case it failed
@@ -134,7 +133,7 @@ func ExecuteDKG(
 func decideMemberFate(
 	playerIndex group.MemberIndex,
 	gjkrResult *gjkr.Result,
-	dkgResultChannel chan *event.DKGResultSubmission,
+	dkgResultChannel chan *event.DKGResultSubmitted,
 	startPublicationBlockHeight uint64,
 	beaconChain beaconchain.Interface,
 	blockCounter chain.BlockCounter,
@@ -156,7 +155,7 @@ func decideMemberFate(
 
 	// If member don't support the same group public key, it could not stay
 	// in the group.
-	if !bytes.Equal(groupPublicKey, dkgResultEvent.GroupPublicKey) {
+	if !bytes.Equal(groupPublicKey, dkgResultEvent.Result.GroupPubKey) {
 		return nil, fmt.Errorf(
 			"[member:%v] could not stay in the group because "+
 				"member do not support the same group public key",
@@ -165,7 +164,7 @@ func decideMemberFate(
 	}
 
 	misbehavedSet := make(map[group.MemberIndex]struct{})
-	for _, misbehavedID := range dkgResultEvent.Misbehaved {
+	for _, misbehavedID := range dkgResultEvent.Result.MisbehavedMembersIndices {
 		misbehavedSet[misbehavedID] = struct{}{}
 	}
 
@@ -191,11 +190,11 @@ func decideMemberFate(
 }
 
 func waitForDkgResultEvent(
-	dkgResultChannel chan *event.DKGResultSubmission,
+	dkgResultChannel chan *event.DKGResultSubmitted,
 	startPublicationBlockHeight uint64,
 	beaconChain beaconchain.Interface,
 	blockCounter chain.BlockCounter,
-) (*event.DKGResultSubmission, error) {
+) (*event.DKGResultSubmitted, error) {
 	config := beaconChain.GetConfig()
 
 	timeoutBlock := startPublicationBlockHeight +

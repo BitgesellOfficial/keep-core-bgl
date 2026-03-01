@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
+	"github.com/keep-network/keep-core/pkg/beacon/dkg/signer"
 	"math"
 	"math/big"
 	"sync"
@@ -32,14 +33,14 @@ import (
 type Result struct {
 	dkgResult           *beaconchain.DKGResult
 	dkgResultSignatures map[group.MemberIndex][]byte
-	signers             []*dkg.ThresholdSigner
+	signers             []*signer.ThresholdSigner
 	memberFailures      []error
 }
 
 // GetSigners returns all signers created from DKG protocol execution.
 // If no signers were created because of protocol failures, empty slice
 // is returned.
-func (r *Result) GetSigners() []*dkg.ThresholdSigner {
+func (r *Result) GetSigners() []*signer.ThresholdSigner {
 	return r.signers
 }
 
@@ -132,7 +133,7 @@ func executeDKG(
 	)
 
 	var signersMutex sync.Mutex
-	var signers []*dkg.ThresholdSigner
+	var signers []*signer.ThresholdSigner
 
 	var memberFailures []error
 

@@ -330,7 +330,7 @@ type internalTransaction struct {
 }
 
 func newInternalTransaction() *internalTransaction {
-	msgTx := wire.NewMsgTx(wire.TxVersion)
+	msgTx := wire.NewMsgTx(2)
 	msgTx.LockTime = 0
 
 	return &internalTransaction{msgTx}

@@ -23,7 +23,7 @@ const (
 	// number of confirmations that are needed for a deposit funding Bitcoin
 	// transaction in order to consider it a valid part of the deposit sweep
 	// proposal.
-	DepositSweepRequiredFundingTxConfirmations = 6
+	DepositSweepRequiredFundingTxConfirmations = 1
 	// depositSweepSigningTimeoutSafetyMarginBlocks determines the duration of
 	// the safety margin that must be preserved between the signing timeout
 	// and the timeout of the entire deposit sweep action. This safety

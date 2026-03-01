@@ -1,4 +1,4 @@
-FROM golang:1.20.13-alpine3.19 AS build-sources
+FROM golang:1.22-alpine3.19 AS build-sources
 
 ENV GOPATH=/go \
 	GOBIN=/go/bin \
@@ -26,7 +26,7 @@ RUN apk add --update --no-cache \
 	rm -rf /var/cache/apk/ && mkdir /var/cache/apk/ && \
 	rm -rf /usr/share/man
 
-RUN go install gotest.tools/gotestsum@latest
+RUN go install gotest.tools/gotestsum@v1.11.0
 
 RUN mkdir -p $APP_DIR $TEST_RESULTS_DIR
 
@@ -34,6 +34,28 @@ WORKDIR $APP_DIR
 
 # Get dependencies.
 COPY go.mod go.sum $APP_DIR/
+COPY ./keep-common /go/src/github.com/keep-network/keep-common
+COPY ./btcd /go/src/github.com/keep-network/btcd
+
+
+RUN go mod edit -replace github.com/keep-network/keep-common=/go/src/github.com/keep-network/keep-common
+#RUN go mod edit -replace github.com/ethereum/go-ethereum=/go/src/github.com/keep-network/go-ethereum
+RUN go mod edit -replace github.com/btcsuite/btcd=/go/src/github.com/keep-network/btcd
+
+RUN go get github.com/influxdata/influxdb-client-go/v2/api@v2.4.0
+RUN go get github.com/influxdata/influxdb1-client@v0.0.0-20220302092344-a9ab5670611c
+RUN go get github.com/crate-crypto/go-kzg-4844@v1.1.0
+RUN go get github.com/gammazero/deque@v0.2.1
+RUN go get github.com/peterh/liner@v1.1.1-0.20190123174540-a2c9a5303de7
+RUN go get github.com/graph-gophers/graphql-go@v1.3.0
+RUN go get github.com/ferranbt/fastssz@v0.1.2
+RUN go get github.com/cockroachdb/pebble@v1.1.0
+RUN go get github.com/holiman/billy@v0.0.0-20240216141850-2abb0c79d3c4
+RUN go get golang.org/x/tools@v0.1.11
+RUN go get github.com/ethereum/go-ethereum/cmd/abigen@v1.13.11
+RUN go get github.com/keep-network/keep-common/tools/generators/ethereum@v1.7.1
+
+
 RUN go mod download
 
 # Install code generators.
@@ -60,6 +82,11 @@ COPY ./pkg/protocol/inactivity/gen $APP_DIR/pkg/protocol/inactivity/gen
 # Environment is to download published and tagged NPM packages versions.
 ARG ENVIRONMENT
 
+# install rsync and git for copying local deployments and for git commands
+RUN apk add --no-cache rsync git openssh-client ca-certificates
+
+COPY ./solidity $APP_DIR/solidity
+
 COPY ./Makefile $APP_DIR/Makefile
 RUN make get_artifacts environment=$ENVIRONMENT
 
@@ -79,6 +106,10 @@ WORKDIR $APP_DIR
 # Client Versioning.
 ARG VERSION
 ARG REVISION
+
+
+RUN go get github.com/decred/dcrd/dcrec/secp256k1/v4@v4.2.0
+RUN go get github.com/keep-network/keep-core/cmd
 
 RUN GOOS=linux make build \
 	version=$VERSION \
@@ -101,7 +132,7 @@ CMD []
 #
 # Build Binaries
 #
-FROM golang:1.20.13-bullseye AS build-bins
+FROM golang:1.22-bullseye AS build-bins
 
 ENV APP_DIR=/go/src/github.com/keep-network/keep-core
 
@@ -114,6 +145,17 @@ ARG ENVIRONMENT
 # Client Versioning.
 ARG VERSION
 ARG REVISION
+
+COPY ./keep-common /go/src/github.com/keep-network/keep-common
+
+COPY ./btcd /go/src/github.com/keep-network/btcd
+
+
+RUN go get github.com/crate-crypto/go-kzg-4844@v1.1.0
+RUN go get google.golang.org/protobuf/reflect/protoreflect@v1.33.0
+RUN go get github.com/golang/protobuf@v1.5.4
+RUN go get golang.org/x/net@v0.24.0
+RUN go get github.com/keep-network/keep-core/cmd
 
 RUN make release \
 	environment=$ENVIRONMENT \

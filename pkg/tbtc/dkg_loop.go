@@ -27,7 +27,7 @@ const (
 	dkgAttemptAnnouncementActiveBlocks = 10
 	// dkgAttemptProtocolBlocks determines the maximum block duration of the
 	// actual protocol computations.
-	dkgAttemptMaximumProtocolBlocks = 200
+	dkgAttemptMaximumProtocolBlocks = 1000
 	// dkgAttemptCoolDownBlocks determines the duration of the cool down
 	// period that is preserved between subsequent DKG attempts.
 	dkgAttemptCoolDownBlocks = 5

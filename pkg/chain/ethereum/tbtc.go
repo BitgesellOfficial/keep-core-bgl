@@ -5,6 +5,7 @@ import (
 	"crypto/elliptic"
 	"encoding/binary"
 	"fmt"
+	"log"
 	"math/big"
 	"reflect"
 	"sort"
@@ -919,6 +920,12 @@ func calculateDKGResultSignatureHash(
 		return dkg.ResultSignatureHash{}, err
 	}
 
+	keccakHash := crypto.Keccak256Hash(bytes)
+
+	prefixedMessage := append([]byte("\x19Ethereum Signed Message:\n32"), keccakHash.Bytes()...)
+	ethSignedHash := crypto.Keccak256Hash(prefixedMessage)
+
+	log.Printf("✅ Ethereum Signed Message Hash: %x\n", ethSignedHash)
 	return dkg.ResultSignatureHash(crypto.Keccak256Hash(bytes)), nil
 }
 
@@ -945,19 +952,29 @@ func parseDkgResultValidationOutcome(
 	outcome interface{},
 ) (bool, error) {
 	value := reflect.ValueOf(outcome)
-	switch value.Kind() {
-	case reflect.Pointer:
-	default:
+
+	if value.Kind() != reflect.Pointer {
 		return false, fmt.Errorf("result validation outcome is not a pointer")
 	}
 
-	field := value.Elem().Field(0)
-	switch field.Kind() {
-	case reflect.Bool:
-		return field.Bool(), nil
-	default:
-		return false, fmt.Errorf("cannot parse result validation outcome")
+	elem := value.Elem()
+	var errorMsgField reflect.Value
+	if elem.NumField() >= 2 {
+		errorMsgField = elem.Field(1)
+	} else {
+		return false, fmt.Errorf("expected struct with at least two fields")
 	}
+
+	isValidField := elem.Field(0)
+
+	if isValidField.Kind() != reflect.Bool {
+		return false, fmt.Errorf("first field is not bool")
+	}
+
+	if errorMsgField.Kind() != reflect.String {
+		return false, fmt.Errorf("second field is not string")
+	}
+	return isValidField.Bool(), nil
 }
 
 func (tc *TbtcChain) ChallengeDKGResult(dkgResult *tbtc.DKGChainResult) error {
@@ -1995,7 +2012,7 @@ func (tc *TbtcChain) ValidateDepositSweepProposal(
 }
 
 func (tc *TbtcChain) GetDepositSweepMaxSize() (uint16, error) {
-	return tc.walletProposalValidator.DEPOSITSWEEPMAXSIZE()
+	return tc.walletProposalValidator.DepositSweepMaxSize()
 }
 
 func (tc *TbtcChain) SubmitMovingFundsCommitment(
@@ -2212,11 +2229,11 @@ func convertRedemptionProposalToAbiType(
 }
 
 func (tc *TbtcChain) GetRedemptionMaxSize() (uint16, error) {
-	return tc.walletProposalValidator.REDEMPTIONMAXSIZE()
+	return tc.walletProposalValidator.RedemptionMaxSize()
 }
 
 func (tc *TbtcChain) GetRedemptionRequestMinAge() (uint32, error) {
-	return tc.walletProposalValidator.REDEMPTIONREQUESTMINAGE()
+	return tc.walletProposalValidator.RedemptionRequestMinAge()
 }
 
 func (tc *TbtcChain) ValidateHeartbeatProposal(
@@ -2409,5 +2426,5 @@ func (tc *TbtcChain) GetRedemptionDelay(
 }
 
 func (tc *TbtcChain) GetDepositMinAge() (uint32, error) {
-	return tc.walletProposalValidator.DEPOSITMINAGE()
+	return tc.walletProposalValidator.DepositMinAge()
 }

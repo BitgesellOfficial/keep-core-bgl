@@ -4,6 +4,8 @@
 package event
 
 import (
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/keep-network/keep-core/pkg/chain/ethereum/beacon/gen/abi"
 	"math/big"
 )
 
@@ -18,9 +20,10 @@ type RelayEntrySubmitted struct {
 // RelayEntryRequested represents a request for an entry in the threshold relay.
 // TODO: Adjust to the v2 RandomBeacon contract.
 type RelayEntryRequested struct {
-	PreviousEntry  []byte
-	GroupPublicKey []byte
-	BlockNumber    uint64
+	RequestId     *big.Int
+	GroupId       uint64
+	PreviousEntry []byte
+	BlockNumber   uint64
 }
 
 // DKGStarted represents a DKG start event.
@@ -38,6 +41,12 @@ type GroupRegistration struct {
 	BlockNumber uint64
 }
 
+type GroupRegistred struct {
+	GroupId        uint64
+	GroupPublicKey common.Hash
+	BlockNumber    uint64
+}
+
 // DKGResultSubmission represents a DKG result submission event. It is emitted
 // after a submitted DKG result is positively validated on the chain. It contains
 // the index of the member who submitted the result and a final public key of
@@ -48,5 +57,18 @@ type DKGResultSubmission struct {
 	GroupPublicKey []byte
 	Misbehaved     []uint8
 
+	BlockNumber uint64
+}
+
+type DKGResultSubmitted struct {
+	Seed        *big.Int
+	ResultHash  [32]byte
+	Result      *abi.BeaconDkgResult
+	BlockNumber uint64
+}
+
+type DKGResultApproved struct {
+	ResultHash  [32]byte
+	Approver    string
 	BlockNumber uint64
 }

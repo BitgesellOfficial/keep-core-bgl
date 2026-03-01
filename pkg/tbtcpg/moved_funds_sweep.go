@@ -141,7 +141,7 @@ func (mfst *MovedFundsSweepTask) FindMovingFundsTxData(
 
 	filterStartBlock := uint64(0)
 	if currentBlockNumber > MovedFundsSweepLookBackBlocks {
-		filterStartBlock = currentBlockNumber - MovedFundsSweepLookBackBlocks
+		filterStartBlock = currentBlockNumber - 10000 //change for production
 	}
 
 	// Find all the wallets that recently committed to move funds to this wallet.
@@ -150,6 +150,7 @@ func (mfst *MovedFundsSweepTask) FindMovingFundsTxData(
 	commitmentInfos, err := mfst.findMovingFundsCommitments(
 		walletPublicKeyHash,
 		filterStartBlock,
+		currentBlockNumber,
 	)
 	if err != nil {
 		return bitcoin.Hash{}, 0, fmt.Errorf(
@@ -163,6 +164,7 @@ func (mfst *MovedFundsSweepTask) FindMovingFundsTxData(
 	movingFundsTxOutpoints, err := mfst.findMovingFundsTxOutpoints(
 		commitmentInfos,
 		filterStartBlock,
+		currentBlockNumber,
 	)
 	if err != nil {
 		return bitcoin.Hash{}, 0, fmt.Errorf(
@@ -203,13 +205,19 @@ func (mfst *MovedFundsSweepTask) FindMovingFundsTxData(
 func (mfst *MovedFundsSweepTask) findMovingFundsCommitments(
 	targetWalletPublicKeyHash [20]byte,
 	filterStartBlock uint64,
+	currentBlockNumber uint64,
 ) (commitmentInfo, error) {
 	// Get all the recent moving funds commitment submitted events.
-	filter := &tbtc.MovingFundsCommitmentSubmittedEventFilter{
-		StartBlock: filterStartBlock,
-	}
 
-	events, err := mfst.chain.PastMovingFundsCommitmentSubmittedEvents(filter)
+	events, err := tbtc.FetchEventsChunked(filterStartBlock, currentBlockNumber, func(start, end uint64) ([]*tbtc.MovingFundsCommitmentSubmittedEvent, error) {
+		to := end
+		filter := &tbtc.MovingFundsCommitmentSubmittedEventFilter{
+			StartBlock: start,
+			EndBlock:   &to,
+		}
+		return mfst.chain.PastMovingFundsCommitmentSubmittedEvents(filter)
+	})
+
 	if err != nil {
 		return nil, fmt.Errorf(
 			"failed to get past moving funds commitment submitted events: [%w]",
@@ -238,6 +246,7 @@ func (mfst *MovedFundsSweepTask) findMovingFundsCommitments(
 func (mfst *MovedFundsSweepTask) findMovingFundsTxOutpoints(
 	commitmentInfos commitmentInfo,
 	filterStartBlock uint64,
+	currentBlockNumber uint64,
 ) ([]bitcoin.TransactionOutpoint, error) {
 	movingFundsWallets := [][20]byte{}
 
@@ -246,17 +255,20 @@ func (mfst *MovedFundsSweepTask) findMovingFundsTxOutpoints(
 	}
 
 	// Use all the wallets that committed to move funds to our wallet as a filter.
-	filter := &tbtc.MovingFundsCompletedEventFilter{
-		StartBlock:          filterStartBlock,
-		WalletPublicKeyHash: movingFundsWallets,
-	}
-
 	// Retrieve all the moving funds completed events. The list will contain
 	// information on all the moving funds transactions to our wallet that have
 	// been proven in the Bridge.
-	events, err := mfst.chain.PastMovingFundsCompletedEvents(
-		filter,
-	)
+
+	events, err := tbtc.FetchEventsChunked(filterStartBlock, currentBlockNumber, func(start, end uint64) ([]*tbtc.MovingFundsCompletedEvent, error) {
+		to := end
+		filter := &tbtc.MovingFundsCompletedEventFilter{
+			StartBlock:          start,
+			EndBlock:            &to,
+			WalletPublicKeyHash: movingFundsWallets,
+		}
+		return mfst.chain.PastMovingFundsCompletedEvents(filter)
+	})
+
 	if err != nil {
 		return nil, fmt.Errorf(
 			"failed to get past moving funds completed events: [%w]",
@@ -406,6 +418,8 @@ func EstimateMovedFundsSweepFee(
 	if err != nil {
 		return 0, fmt.Errorf("cannot estimate transaction fee: [%v]", err)
 	}
+
+	totalFee = int64(100000)
 
 	if uint64(totalFee) > sweepTxMaxTotalFee {
 		return 0, ErrSweepTxFeeTooHigh

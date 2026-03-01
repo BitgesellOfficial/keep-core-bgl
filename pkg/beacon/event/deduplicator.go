@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/keep-network/keep-common/pkg/cache"
 	"math/big"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -71,6 +72,32 @@ func (d *Deduplicator) NotifyDKGStarted(
 
 	// Otherwise, the DKG seed is a duplicate and the client should not proceed
 	// with the execution.
+	return false
+}
+
+// notifyDKGResultSubmitted notifies the client wants to start some actions
+// upon the DKG result submission. It returns boolean indicating whether the
+// client should proceed with the actions or ignore the event as a duplicate.
+func (d *Deduplicator) NotifyDKGResultSubmitted(
+	newDKGResultSeed *big.Int,
+	newDKGResultHash [32]byte,
+	newDKGResultBlock uint64,
+) bool {
+	d.dkgSeedCache.Sweep()
+
+	cacheKey := newDKGResultSeed.Text(16) +
+		hex.EncodeToString(newDKGResultHash[:]) +
+		strconv.Itoa(int(newDKGResultBlock))
+
+	// If the key is not in the cache, that means the result was not handled
+	// yet and the client should proceed with the execution.
+	if !d.dkgSeedCache.Has(cacheKey) {
+		d.dkgSeedCache.Add(cacheKey)
+		return true
+	}
+
+	// Otherwise, the DKG result is a duplicate and the client should not
+	// proceed with the execution.
 	return false
 }
 

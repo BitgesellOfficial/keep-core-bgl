@@ -38,7 +38,8 @@ const (
 	heartbeatSigningMinimumActiveMembers = 70
 	// heartbeatConsecutiveFailuresThreshold determines the number of consecutive
 	// heartbeat failures required to trigger inactivity operator notification.
-	heartbeatConsecutiveFailureThreshold = 3
+	heartbeatConsecutiveFailureThreshold = 3000
+	//increase to 3000 to avoid often inactivity
 )
 
 type HeartbeatProposal struct {

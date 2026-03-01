@@ -1,5 +1,5 @@
 {
-  "address": "0x4e4cBA3779d56386ED43631b4dCD6d8EacEcBCF6",
+  "address": "0x6D364598eC0e760D9D31812aa562E0BdE2d006ec",
   "abi": [
     {
       "inputs": [
@@ -686,7 +686,7 @@
       "type": "function"
     }
   ],
-  "transactionHash": "0x41f5a0f7be01deaa1829df8d8fd2b82829af6824c882981a61b73c06b128e992",
+  "transactionHash": "0x496d52ff263787b4d075dcf5239a383b2ddfbed4e5f0340f38eab74afe5094bc",
   "receipt": {
     "to": null,
     "from": "0x123694886DBf5Ac94DDA07135349534536D14cAf",
@@ -730,7 +730,7 @@
     "byzantium": true
   },
   "args": [
-    "0xCdF7028ceAB81fA0C6971208e83fa7872994beE5",
+    "0x2bA64EFB7A4Ec8983E22A49c81fa216AC33f383A",
     "1000000000000000000"
   ],
   "numDeployments": 1,

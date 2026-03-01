@@ -38,7 +38,7 @@ func TestResolveElectrum(t *testing.T) {
 					URL: "wss://electrumx-server.test.tbtc.network:8443",
 				},
 			}},
-		bitcoin.Regtest: {
+		bitcoin.Developer: {
 			expectedConfig: []electrum.Config{
 				{
 					URL:               "",

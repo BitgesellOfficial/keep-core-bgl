@@ -64,7 +64,12 @@ func Initialize(
 
 	_ = beaconChain.OnRelayEntryRequested(func(request *event.RelayEntryRequested) {
 		onConfirmed := func() {
-			if node.IsInGroup(request.GroupPublicKey) {
+			groupPublicKey, err := node.beaconChain.GetGroupByID(request.GroupId)
+			if err != nil {
+				logger.Errorf("could not get group public key from registry: %v", err)
+				return
+			}
+			if node.IsInGroup(groupPublicKey) {
 				go func() {
 					shouldProcess, err := eventDeduplicator.NotifyRelayEntryStarted(
 						request.BlockNumber,
@@ -97,18 +102,18 @@ func Initialize(
 						"new relay entry requested at block [%v] from group "+
 							"[0x%x] using previous entry [0x%x]",
 						request.BlockNumber,
-						request.GroupPublicKey,
+						groupPublicKey,
 						request.PreviousEntry,
 					)
 
 					node.GenerateRelayEntry(
 						request.PreviousEntry,
-						request.GroupPublicKey,
+						groupPublicKey,
 						request.BlockNumber,
 					)
 				}()
 			} else {
-				go node.ForwardSignatureShares(request.GroupPublicKey)
+				go node.ForwardSignatureShares(groupPublicKey)
 			}
 
 			go node.MonitorRelayEntry(
@@ -154,15 +159,47 @@ func Initialize(
 			)
 		}()
 	})
+	_ = beaconChain.OnDKGResultSubmitted(func(event *event.DKGResultSubmitted) {
+		go func() {
+			if ok := eventDeduplicator.NotifyDKGResultSubmitted(
+				event.Seed,
+				event.ResultHash,
+				event.BlockNumber,
+			); !ok {
+				logger.Warnf(
+					"Result with hash [0x%x] for DKG with seed [0x%x] "+
+						"and starting block [%v] has been already processed",
+					event.ResultHash,
+					event.Seed,
+					event.BlockNumber,
+				)
+				return
+			}
 
+			logger.Infof(
+				"Result with hash [0x%x] for DKG with seed [0x%x] "+
+					"submitted at block [%v]",
+				event.ResultHash,
+				event.Seed,
+				event.BlockNumber,
+			)
+
+			node.ValidateDKG(
+				event.Seed,
+				event.BlockNumber,
+				event.Result,
+				event.ResultHash,
+			)
+		}()
+	})
 	// TODO: Adjust to v2 requirements.
-	_ = beaconChain.OnGroupRegistered(func(registration *event.GroupRegistration) {
+	_ = beaconChain.OnGroupRegistered(func(registration *event.GroupRegistred) {
 		logger.Infof(
 			"new group with public key [0x%x] registered on-chain at block [%v]",
 			registration.GroupPublicKey,
 			registration.BlockNumber,
 		)
-		go groupRegistry.UnregisterStaleGroups(registration.GroupPublicKey)
+		go groupRegistry.UnregisterStaleGroups(registration.GroupPublicKey[:])
 	})
 
 	return nil
@@ -190,8 +227,9 @@ func confirmCurrentRelayRequest(
 	maxRetries int,
 	delay time.Duration,
 ) {
+
 	for i := 1; ; i++ {
-		currentRequestStartBlockBigInt, err := chain.CurrentRequestStartBlock()
+		_, _, currentRequestStartBlock, err := chain.CurrentRequestData()
 		if err != nil {
 			if i == maxRetries {
 				logger.Errorf(
@@ -212,8 +250,6 @@ func confirmCurrentRelayRequest(
 			time.Sleep(delay)
 			continue
 		}
-
-		currentRequestStartBlock := currentRequestStartBlockBigInt.Uint64()
 
 		if currentRequestStartBlock == expectedRequestStartBlock {
 			onConfirmed()

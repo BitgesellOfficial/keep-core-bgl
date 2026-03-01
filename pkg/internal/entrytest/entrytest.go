@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
+	"github.com/keep-network/keep-core/pkg/beacon/dkg/signer"
 	"math/big"
 	"sync"
 	"time"
@@ -21,9 +22,9 @@ import (
 	"github.com/keep-network/keep-core/pkg/internal/interception"
 	"github.com/keep-network/keep-core/pkg/operator"
 
-	"github.com/keep-network/keep-core/pkg/beacon/dkg"
 	"github.com/keep-network/keep-core/pkg/beacon/entry"
 	"github.com/keep-network/keep-core/pkg/beacon/event"
+	"github.com/keep-network/keep-core/pkg/protocol/group"
 
 	netLocal "github.com/keep-network/keep-core/pkg/net/local"
 )
@@ -60,7 +61,7 @@ func (r *Result) EntryValue() (*bn256.G1, error) {
 // Previous entry and seed together form a value to be signed, just like in the
 // real random beacon.
 func RunTest(
-	signers []*dkg.ThresholdSigner,
+	signers []*signer.ThresholdSigner,
 	threshold int,
 	rules interception.Rules,
 	previousEntry []byte,
@@ -94,7 +95,7 @@ func RunTest(
 }
 
 func executeSigning(
-	signers []*dkg.ThresholdSigner,
+	signers []*signer.ThresholdSigner,
 	threshold int,
 	beaconChain beaconchain.Interface,
 	blockCounter chain.BlockCounter,
@@ -140,8 +141,11 @@ func executeSigning(
 
 	entry.RegisterUnmarshallers(broadcastChannel)
 
-	for _, signer := range signers {
-		go func(signer *dkg.ThresholdSigner) {
+	operatingGroupMembersIDs := make(
+		[]group.MemberIndex, 0,
+	)
+	for _, tresholdSigner := range signers {
+		go func(tresholdSigner *signer.ThresholdSigner) {
 			err := entry.SignAndSubmit(
 				&testutils.MockLogger{},
 				blockCounter,
@@ -149,17 +153,17 @@ func executeSigning(
 				beaconChain,
 				previousEntry,
 				threshold,
-				signer,
+				tresholdSigner,
 				startBlockHeight,
+				operatingGroupMembersIDs,
 			)
 			if err != nil {
-				fmt.Printf("[signer:%v %v] failed with: [%v]\n", signer.MemberID(), previousEntry, err)
 				signerFailuresMutex.Lock()
 				signerFailures = append(signerFailures, err)
 				signerFailuresMutex.Unlock()
 			}
 			wg.Done()
-		}(signer)
+		}(tresholdSigner)
 	}
 	wg.Wait()
 

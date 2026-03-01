@@ -2,6 +2,7 @@ package result
 
 import (
 	"fmt"
+	"github.com/keep-network/keep-core/pkg/beacon/registry"
 
 	"github.com/ipfs/go-log/v2"
 
@@ -38,16 +39,21 @@ func Publish(
 	channel net.BroadcastChannel,
 	beaconChain beaconchain.Interface,
 	blockCounter chain.BlockCounter,
+	groupSelectionResult *beaconchain.GroupSelectionResult,
 	startBlockHeight uint64,
+	groupRegistry *registry.Groups,
 ) error {
 	initialState := &resultSigningState{
 		channel:                 channel,
 		beaconChain:             beaconChain,
 		blockCounter:            blockCounter,
+		operatingMemberIndexes:  dkgGroup.OperatingMemberIndexes(),
 		member:                  NewSigningMember(logger, memberIndex, dkgGroup, membershipValidator, sessionID),
 		result:                  convertGjkrResult(result),
 		signatureMessages:       make([]*DKGResultHashSignatureMessage, 0),
+		groupSelectionResult:    groupSelectionResult,
 		signingStartBlockHeight: startBlockHeight,
+		groupRegistry:           groupRegistry,
 	}
 
 	stateMachine := state.NewSyncMachine(logger, channel, blockCounter, initialState)

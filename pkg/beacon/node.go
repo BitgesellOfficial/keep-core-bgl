@@ -1,8 +1,11 @@
 package beacon
 
 import (
+	"context"
 	"encoding/hex"
 	"fmt"
+	"github.com/keep-network/keep-core/pkg/chain"
+	"github.com/keep-network/keep-core/pkg/chain/ethereum/beacon/gen/abi"
 	"math/big"
 
 	bn256 "github.com/ethereum/go-ethereum/crypto/bn256/cloudflare"
@@ -81,10 +84,10 @@ func (n *node) JoinDKGIfEligible(
 
 	dkgLogger.Infof("selected group members for DKG = %s", selectedOperators)
 
-	if len(selectedOperators) > n.beaconChain.GetConfig().GroupSize {
+	if len(selectedOperators.OperatorsAddresses) > n.beaconChain.GetConfig().GroupSize {
 		dkgLogger.Errorf(
 			"group size larger than supported: [%v]",
-			len(selectedOperators),
+			len(selectedOperators.OperatorsAddresses),
 		)
 		return
 	}
@@ -104,7 +107,7 @@ func (n *node) JoinDKGIfEligible(
 	}
 
 	indexes := make([]uint8, 0)
-	for index, selectedOperator := range selectedOperators {
+	for index, selectedOperator := range selectedOperators.OperatorsAddresses {
 		// See if we are amongst those chosen
 		if selectedOperator == operatorAddress {
 			indexes = append(indexes, uint8(index))
@@ -129,7 +132,7 @@ func (n *node) JoinDKGIfEligible(
 
 		membershipValidator := group.NewMembershipValidator(
 			dkgLogger,
-			selectedOperators,
+			selectedOperators.OperatorsAddresses,
 			signing,
 		)
 
@@ -160,6 +163,7 @@ func (n *node) JoinDKGIfEligible(
 					broadcastChannel,
 					membershipValidator,
 					selectedOperators,
+					n.groupRegistry,
 				)
 				if err != nil {
 					dkgLogger.Errorf("failed to execute dkg: [%v]", err)
@@ -194,6 +198,163 @@ func (n *node) JoinDKGIfEligible(
 	}
 }
 
+// operatorAddress returns the node's operator ID.
+func (n *node) operatorID() (chain.OperatorID, error) {
+	_, operatorPublicKey, err := n.beaconChain.OperatorKeyPair()
+	if err != nil {
+		return 0, fmt.Errorf("failed to get operator address: [%v]", err)
+	}
+	signing := n.beaconChain.Signing()
+
+	operatorAddress, err := signing.PublicKeyToAddress(operatorPublicKey)
+	if err != nil {
+		return 0, fmt.Errorf("failed to get operator address: [%v]", err)
+	}
+
+	operatorID, err := n.beaconChain.GetOperatorID(operatorAddress)
+	if err != nil {
+		return 0, fmt.Errorf("failed to get operator ID: [%v]", err)
+	}
+
+	return operatorID, nil
+}
+
+// validateDKG performs the submitted DKG result validation process.
+// If the result is not valid, this function submits an on-chain result
+// challenge. If the result is valid and the given node was involved in the DKG,
+// this function schedules an on-chain approve that is submitted once the
+// challenge period elapses.
+func (n *node) ValidateDKG(
+	seed *big.Int,
+	submissionBlock uint64,
+	result *abi.BeaconDkgResult,
+	resultHash [32]byte,
+) {
+	dkgLogger := logger.With(
+		zap.String("seed", fmt.Sprintf("0x%x", seed)),
+		zap.String("groupPublicKey", fmt.Sprintf("0x%x", result.GroupPubKey)),
+		zap.String("resultHash", fmt.Sprintf("0x%x", resultHash)),
+	)
+
+	dkgLogger.Infof("starting DKG result validation")
+
+	dkgLogger.Infof("DKG result is valid")
+
+	operatorID, err := n.operatorID()
+	if err != nil {
+		dkgLogger.Errorf("cannot get node's operator ID: [%v]", err)
+		return
+	}
+
+	// Determine the member indexes controlled by this node's operator.
+	memberIndexes := make([]group.MemberIndex, 0)
+	for index, memberOperatorID := range result.Members {
+		if memberOperatorID == operatorID {
+			// The group member index should be in range [1, groupSize] so we
+			// need to add 1.
+			memberIndexes = append(memberIndexes, group.MemberIndex(index+1))
+		}
+	}
+
+	if len(memberIndexes) == 0 {
+		dkgLogger.Infof(
+			"not eligible for DKG result approval; my operator "+
+				"ID [%v] is not among DKG participants [%v]",
+			operatorID,
+			result.Members,
+		)
+		return
+	}
+
+	dkgLogger.Infof("scheduling DKG result approval")
+
+	parameters, err := n.beaconChain.GroupCreationParameters()
+	if err != nil {
+		dkgLogger.Errorf(
+			"error while get groupCreationParameters: [%v]",
+			err,
+		)
+		return
+	}
+	dkgResultApprovalDelayStepBlocks := 15
+	// The challenge period starts at the result submission block and lasts
+	// for challengePeriodBlocks.
+	challengePeriodEndBlock := submissionBlock + parameters.ChallengePeriodBlocks
+	// The approval is possible one block after the challenge period end.
+	// The result submitter has precedence for approvePrecedencePeriodBlocks.
+	approvePrecedencePeriodStartBlock := challengePeriodEndBlock + 1
+	// Everyone else can approve once the precedence period ends.
+	approvePeriodStartBlock := approvePrecedencePeriodStartBlock +
+		parameters.ApprovePrecedencePeriodBlocks
+
+	for _, currentMemberIndex := range memberIndexes {
+		go func(memberIndex group.MemberIndex) {
+			var approveBlock uint64
+
+			if memberIndex == group.MemberIndex(result.SubmitterMemberIndex.Uint64()) {
+				// The submitter can approve earlier, during the precedence
+				// period.
+				approveBlock = approvePrecedencePeriodStartBlock
+			} else {
+				// Everyone else must approve after the precedence period ends.
+				// Each member preserves a delay according to their index
+				// to avoid simultaneous approval.
+				delayBlocks := uint64(memberIndex-1) * uint64(dkgResultApprovalDelayStepBlocks)
+				approveBlock = approvePeriodStartBlock + delayBlocks
+			}
+
+			dkgLogger.Infof(
+				"[member:%v] waiting for block [%v] to approve DKG result",
+				memberIndex,
+				approveBlock,
+			)
+
+			ctx, cancelCtx := context.WithCancel(context.Background())
+			defer cancelCtx()
+
+			subscription := n.beaconChain.OnDKGResultApproved(
+				func(event *event.DKGResultApproved) {
+					cancelCtx()
+				},
+			)
+			defer subscription.Unsubscribe()
+
+			blockCounter, err := n.beaconChain.BlockCounter()
+
+			err = blockCounter.WaitForBlockHeight(approveBlock)
+			if err != nil {
+				dkgLogger.Errorf(
+					"[member:%v] error while waiting for DKG result approve block: [%v]",
+					memberIndex,
+					err,
+				)
+				return
+			}
+
+			// If the context got cancelled that means the result was approved
+			// by someone else.
+			if ctx.Err() != nil {
+				dkgLogger.Infof(
+					"[member:%v] DKG result approved by someone else",
+					memberIndex,
+				)
+				return
+			}
+			err = n.beaconChain.ApproveDKGResult(result)
+			if err != nil {
+				dkgLogger.Errorf(
+					"[member:%v] cannot approve DKG result: [%v]",
+					memberIndex,
+					err,
+				)
+				return
+			}
+
+			dkgLogger.Infof("[member:%v] approving DKG result", memberIndex)
+		}(currentMemberIndex)
+	}
+}
+
 // ForwardSignatureShares enables the ability to forward signature shares
 // messages to other nodes even if this node is not a part of the group which
 // signs the relay entry.
@@ -220,39 +381,25 @@ func (n *node) ResumeSigningIfEligible() {
 	}
 
 	if isEntryInProgress {
-		previousEntry, err := n.beaconChain.CurrentRequestPreviousEntry()
+
+		groupId, previousEntry, entryStartBlock, err := n.beaconChain.CurrentRequestData()
 		if err != nil {
 			logger.Errorf(
-				"failed to get a previous entry for the current request: [%v]",
+				"failed to get a previous data for the current request: [%v]",
 				err,
 			)
 			return
 		}
-		entryStartBlock, err := n.beaconChain.CurrentRequestStartBlock()
+		groupPublicKey, err := n.beaconChain.GetGroupByID(groupId)
 		if err != nil {
-			logger.Errorf(
-				"failed to get a start block for the current request: [%v]",
-				err,
-			)
-			return
-		}
-		groupPublicKey, err := n.beaconChain.CurrentRequestGroupPublicKey()
-		if err != nil {
-			logger.Errorf(
-				"failed to get a group public key for the current request: [%v]",
-				err,
-			)
+			logger.Errorf("could not get group public key from registry: %v", err)
 			return
 		}
 
-		logger.Infof(
-			"attempting to rejoin the current signing process [0x%x]",
-			groupPublicKey,
-		)
 		n.GenerateRelayEntry(
 			previousEntry,
 			groupPublicKey,
-			entryStartBlock.Uint64(),
+			entryStartBlock,
 		)
 	}
 }
@@ -351,6 +498,24 @@ func (n *node) GenerateRelayEntry(
 	groupMembers := n.groupRegistry.GetGroup(groupPublicKey)[0].
 		Signer.
 		GroupOperators()
+	operatingGroupMembersIDs := make(
+		[]group.MemberIndex, 0,
+	)
+	operators := make(map[chain.Address]group.MemberIndex)
+	for _, member := range groupMembers {
+		var operatorID group.MemberIndex
+		operatorID, ok := operators[member]
+		if !ok {
+			id, err := n.beaconChain.GetOperatorID(member)
+			if err != nil {
+				relayLogger.Errorf("failed to get operator ID: [%v]", err)
+				return
+			}
+			operatorID = group.MemberIndex(id)
+			operators[member] = operatorID
+		}
+		operatingGroupMembersIDs = append(operatingGroupMembersIDs, operatorID)
+	}
 
 	membershipValidator := group.NewMembershipValidator(
 		relayLogger,
@@ -389,6 +554,7 @@ func (n *node) GenerateRelayEntry(
 				chainConfig.HonestThreshold,
 				member.Signer,
 				startBlockHeight,
+				operatingGroupMembersIDs,
 			)
 			if err != nil {
 				relayLogger.Errorf(

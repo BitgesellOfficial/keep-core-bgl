@@ -4,14 +4,13 @@ import (
 	"bytes"
 	"encoding/hex"
 	"fmt"
+	"github.com/keep-network/keep-core/pkg/beacon/dkg/signer"
 	"sync"
 
 	"github.com/ipfs/go-log"
 
-	beaconchain "github.com/keep-network/keep-core/pkg/beacon/chain"
-	"github.com/keep-network/keep-core/pkg/beacon/dkg"
-
 	"github.com/keep-network/keep-common/pkg/persistence"
+	beaconchain "github.com/keep-network/keep-core/pkg/beacon/chain"
 )
 
 // Groups represents a collection of Keep groups in which the given
@@ -31,7 +30,7 @@ type Groups struct {
 
 // Membership represents a member of a group
 type Membership struct {
-	Signer      *dkg.ThresholdSigner
+	Signer      *signer.ThresholdSigner
 	ChannelName string
 }
 
@@ -53,7 +52,7 @@ func NewGroupRegistry(
 // RegisterGroup registers that a group was successfully created by the given
 // groupPublicKey.
 func (g *Groups) RegisterGroup(
-	signer *dkg.ThresholdSigner,
+	signer *signer.ThresholdSigner,
 	channelName string,
 ) error {
 	g.mutex.Lock()

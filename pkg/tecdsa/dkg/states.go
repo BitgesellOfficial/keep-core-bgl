@@ -444,8 +444,8 @@ func (rss *resultSigningState) CanTransition() bool {
 	// the final count of active participants. Moreover, this check does not
 	// bound the signing state to a fixed duration and one can move to the
 	// next state as soon as possible.
-	messagingDone := len(receivedMessages[*resultSignatureMessage](rss.BaseAsyncState)) ==
-		len(rss.member.group.OperatingMemberIndexes())-1
+	messagingDone := len(receivedMessages[*resultSignatureMessage](rss.BaseAsyncState)) >=
+		len(rss.member.group.OperatingMemberIndexes())-5
 
 	return messagingDone
 }

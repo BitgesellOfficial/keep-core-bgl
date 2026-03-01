@@ -511,15 +511,17 @@ func isWalletPendingMovingFundsTarget(
 
 	filterStartBlock := uint64(0)
 	if currentBlockNumber > MovingFundsCommitmentLookBackBlocks {
-		filterStartBlock = currentBlockNumber - MovingFundsCommitmentLookBackBlocks
+		filterStartBlock = currentBlockNumber - 10000 //change for production
 	}
 
-	// Get all the recent moving funds commitment submitted events.
-	filter := &MovingFundsCommitmentSubmittedEventFilter{
-		StartBlock: filterStartBlock,
-	}
-
-	events, err := chain.PastMovingFundsCommitmentSubmittedEvents(filter)
+	events, err := FetchEventsChunked(filterStartBlock, currentBlockNumber, func(start, end uint64) ([]*MovingFundsCommitmentSubmittedEvent, error) {
+		to := end
+		filter := &MovingFundsCommitmentSubmittedEventFilter{
+			StartBlock: start,
+			EndBlock:   &to,
+		}
+		return chain.PastMovingFundsCommitmentSubmittedEvents(filter)
+	})
 	if err != nil {
 		return false, fmt.Errorf(
 			"failed to get past moving funds commitment submitted events: [%w]",

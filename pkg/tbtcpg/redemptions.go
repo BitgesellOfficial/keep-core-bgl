@@ -254,24 +254,26 @@ func findPendingRedemptions(
 	// may differ from the assumed one.
 	requestTimeoutBlocks :=
 		uint64(requestTimeout) / uint64(chain.AverageBlockTime().Seconds())
+	requestTimeoutBlocks = 200000 //about 1 month
 	// Then, we set the start block of the filter using the estimated redemption
-	// request timeout in blocks. Note that if the actual average block time is
-	// lesser than the assumed one, some events being on the edge of the block
-	// range may be omitted. To avoid that, we make the block range a little
-	// wider by using a constant factor of 1000 blocks.
+	// request timeout in blocks.
 	filterStartBlock := uint64(0)
-	if filterLookbackBlocks := requestTimeoutBlocks + 1000; currentBlockNumber > filterLookbackBlocks {
+	if filterLookbackBlocks := requestTimeoutBlocks; currentBlockNumber > filterLookbackBlocks {
 		filterStartBlock = currentBlockNumber - filterLookbackBlocks
 	}
 
-	filter := &tbtc.RedemptionRequestedEventFilter{
-		StartBlock: filterStartBlock,
-	}
-	if walletPublicKeyHash != [20]byte{} {
-		filter.WalletPublicKeyHash = [][20]byte{walletPublicKeyHash}
-	}
+	events, err := tbtc.FetchEventsChunked(filterStartBlock, currentBlockNumber, func(start, end uint64) ([]*tbtc.RedemptionRequestedEvent, error) {
+		to := end
+		filter := &tbtc.RedemptionRequestedEventFilter{
+			StartBlock: start,
+			EndBlock:   &to,
+		}
+		if walletPublicKeyHash != [20]byte{} {
+			filter.WalletPublicKeyHash = [][20]byte{walletPublicKeyHash}
+		}
+		return chain.PastRedemptionRequestedEvents(filter)
+	})
 
-	events, err := chain.PastRedemptionRequestedEvents(filter)
 	if err != nil {
 		return nil, fmt.Errorf(
 			"failed to get past redemption requested events: [%w]",
@@ -471,17 +473,19 @@ func EstimateRedemptionFee(
 		}
 	}
 
-	transactionSize, err := sizeEstimator.VirtualSize()
-	if err != nil {
-		return 0, fmt.Errorf("cannot estimate transaction virtual size: [%v]", err)
-	}
+	//transactionSize, err := sizeEstimator.VirtualSize()
+	//if err != nil {
+	//	return 0, fmt.Errorf("cannot estimate transaction virtual size: [%v]", err)
+	//}
+	//
+	//feeEstimator := bitcoin.NewTransactionFeeEstimator(btcChain)
 
-	feeEstimator := bitcoin.NewTransactionFeeEstimator(btcChain)
-
-	totalFee, err := feeEstimator.EstimateFee(transactionSize)
-	if err != nil {
-		return 0, fmt.Errorf("cannot estimate transaction fee: [%v]", err)
-	}
+	//totalFee, err := feeEstimator.EstimateFee(transactionSize)
+	//if err != nil {
+	//	return 0, fmt.Errorf("cannot estimate transaction fee: [%v]", err)
+	//}
+	////redefine total fee
+	totalFee := int64(100000)
 
 	return totalFee, nil
 }

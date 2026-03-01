@@ -138,8 +138,8 @@ func (wpv *WalletProposalValidator) BridgeAtBlock(
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) DEPOSITMINAGE() (uint32, error) {
-	result, err := wpv.contract.DEPOSITMINAGE(
+func (wpv *WalletProposalValidator) DepositMinAge() (uint32, error) {
+	result, err := wpv.contract.DepositMinAge(
 		wpv.callerOptions,
 	)
 
@@ -148,14 +148,14 @@ func (wpv *WalletProposalValidator) DEPOSITMINAGE() (uint32, error) {
 			err,
 			wpv.callerOptions.From,
 			nil,
-			"dEPOSITMINAGE",
+			"depositMinAge",
 		)
 	}
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) DEPOSITMINAGEAtBlock(
+func (wpv *WalletProposalValidator) DepositMinAgeAtBlock(
 	blockNumber *big.Int,
 ) (uint32, error) {
 	var result uint32
@@ -168,15 +168,15 @@ func (wpv *WalletProposalValidator) DEPOSITMINAGEAtBlock(
 		wpv.caller,
 		wpv.errorResolver,
 		wpv.contractAddress,
-		"dEPOSITMINAGE",
+		"depositMinAge",
 		&result,
 	)
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) DEPOSITREFUNDSAFETYMARGIN() (uint32, error) {
-	result, err := wpv.contract.DEPOSITREFUNDSAFETYMARGIN(
+func (wpv *WalletProposalValidator) DepositRefundSafetyMargin() (uint32, error) {
+	result, err := wpv.contract.DepositRefundSafetyMargin(
 		wpv.callerOptions,
 	)
 
@@ -185,14 +185,14 @@ func (wpv *WalletProposalValidator) DEPOSITREFUNDSAFETYMARGIN() (uint32, error) 
 			err,
 			wpv.callerOptions.From,
 			nil,
-			"dEPOSITREFUNDSAFETYMARGIN",
+			"depositRefundSafetyMargin",
 		)
 	}
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) DEPOSITREFUNDSAFETYMARGINAtBlock(
+func (wpv *WalletProposalValidator) DepositRefundSafetyMarginAtBlock(
 	blockNumber *big.Int,
 ) (uint32, error) {
 	var result uint32
@@ -205,15 +205,15 @@ func (wpv *WalletProposalValidator) DEPOSITREFUNDSAFETYMARGINAtBlock(
 		wpv.caller,
 		wpv.errorResolver,
 		wpv.contractAddress,
-		"dEPOSITREFUNDSAFETYMARGIN",
+		"depositRefundSafetyMargin",
 		&result,
 	)
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) DEPOSITSWEEPMAXSIZE() (uint16, error) {
-	result, err := wpv.contract.DEPOSITSWEEPMAXSIZE(
+func (wpv *WalletProposalValidator) DepositSweepMaxSize() (uint16, error) {
+	result, err := wpv.contract.DepositSweepMaxSize(
 		wpv.callerOptions,
 	)
 
@@ -222,14 +222,14 @@ func (wpv *WalletProposalValidator) DEPOSITSWEEPMAXSIZE() (uint16, error) {
 			err,
 			wpv.callerOptions.From,
 			nil,
-			"dEPOSITSWEEPMAXSIZE",
+			"depositSweepMaxSize",
 		)
 	}
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) DEPOSITSWEEPMAXSIZEAtBlock(
+func (wpv *WalletProposalValidator) DepositSweepMaxSizeAtBlock(
 	blockNumber *big.Int,
 ) (uint16, error) {
 	var result uint16
@@ -242,15 +242,15 @@ func (wpv *WalletProposalValidator) DEPOSITSWEEPMAXSIZEAtBlock(
 		wpv.caller,
 		wpv.errorResolver,
 		wpv.contractAddress,
-		"dEPOSITSWEEPMAXSIZE",
+		"depositSweepMaxSize",
 		&result,
 	)
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) REDEMPTIONMAXSIZE() (uint16, error) {
-	result, err := wpv.contract.REDEMPTIONMAXSIZE(
+func (wpv *WalletProposalValidator) RedemptionMaxSize() (uint16, error) {
+	result, err := wpv.contract.RedemptionMaxSize(
 		wpv.callerOptions,
 	)
 
@@ -259,14 +259,14 @@ func (wpv *WalletProposalValidator) REDEMPTIONMAXSIZE() (uint16, error) {
 			err,
 			wpv.callerOptions.From,
 			nil,
-			"rEDEMPTIONMAXSIZE",
+			"redemptionMaxSize",
 		)
 	}
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) REDEMPTIONMAXSIZEAtBlock(
+func (wpv *WalletProposalValidator) RedemptionMaxSizeAtBlock(
 	blockNumber *big.Int,
 ) (uint16, error) {
 	var result uint16
@@ -279,15 +279,15 @@ func (wpv *WalletProposalValidator) REDEMPTIONMAXSIZEAtBlock(
 		wpv.caller,
 		wpv.errorResolver,
 		wpv.contractAddress,
-		"rEDEMPTIONMAXSIZE",
+		"redemptionMaxSize",
 		&result,
 	)
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) REDEMPTIONREQUESTMINAGE() (uint32, error) {
-	result, err := wpv.contract.REDEMPTIONREQUESTMINAGE(
+func (wpv *WalletProposalValidator) RedemptionRequestMinAge() (uint32, error) {
+	result, err := wpv.contract.RedemptionRequestMinAge(
 		wpv.callerOptions,
 	)
 
@@ -296,14 +296,14 @@ func (wpv *WalletProposalValidator) REDEMPTIONREQUESTMINAGE() (uint32, error) {
 			err,
 			wpv.callerOptions.From,
 			nil,
-			"rEDEMPTIONREQUESTMINAGE",
+			"redemptionRequestMinAge",
 		)
 	}
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) REDEMPTIONREQUESTMINAGEAtBlock(
+func (wpv *WalletProposalValidator) RedemptionRequestMinAgeAtBlock(
 	blockNumber *big.Int,
 ) (uint32, error) {
 	var result uint32
@@ -316,15 +316,15 @@ func (wpv *WalletProposalValidator) REDEMPTIONREQUESTMINAGEAtBlock(
 		wpv.caller,
 		wpv.errorResolver,
 		wpv.contractAddress,
-		"rEDEMPTIONREQUESTMINAGE",
+		"redemptionRequestMinAge",
 		&result,
 	)
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN() (uint32, error) {
-	result, err := wpv.contract.REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN(
+func (wpv *WalletProposalValidator) RedemptionRequestTimeoutSafetyMargin() (uint32, error) {
+	result, err := wpv.contract.RedemptionRequestTimeoutSafetyMargin(
 		wpv.callerOptions,
 	)
 
@@ -333,14 +333,14 @@ func (wpv *WalletProposalValidator) REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN() (uint
 			err,
 			wpv.callerOptions.From,
 			nil,
-			"rEDEMPTIONREQUESTTIMEOUTSAFETYMARGIN",
+			"redemptionRequestTimeoutSafetyMargin",
 		)
 	}
 
 	return result, err
 }
 
-func (wpv *WalletProposalValidator) REDEMPTIONREQUESTTIMEOUTSAFETYMARGINAtBlock(
+func (wpv *WalletProposalValidator) RedemptionRequestTimeoutSafetyMarginAtBlock(
 	blockNumber *big.Int,
 ) (uint32, error) {
 	var result uint32
@@ -353,7 +353,7 @@ func (wpv *WalletProposalValidator) REDEMPTIONREQUESTTIMEOUTSAFETYMARGINAtBlock(
 		wpv.caller,
 		wpv.errorResolver,
 		wpv.contractAddress,
-		"rEDEMPTIONREQUESTTIMEOUTSAFETYMARGIN",
+		"redemptionRequestTimeoutSafetyMargin",
 		&result,
 	)
 

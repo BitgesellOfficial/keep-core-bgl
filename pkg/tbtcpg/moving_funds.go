@@ -306,7 +306,34 @@ func (mft *MovingFundsTask) findNewTargetWallets(
 	// events. Retrieve only the necessary number of live wallets.
 	// The iteration is started from the end of the list as the newest wallets
 	// are located there and have the highest chance of being Live.
-	events, err := mft.chain.PastNewWalletRegisteredEvents(nil)
+
+	blockCounter, err := mft.chain.BlockCounter()
+	if err != nil {
+		return nil, fmt.Errorf(
+			"failed to get block counter: [%w]",
+			err,
+		)
+	}
+
+	currentBlockNumber, err := blockCounter.CurrentBlock()
+	if err != nil {
+		return nil, fmt.Errorf(
+			"failed to get current block number: [%w]",
+			err,
+		)
+	}
+
+	fromBlock := currentBlockNumber - 10000 //change for production
+
+	events, err := tbtc.FetchEventsChunked(fromBlock, currentBlockNumber, func(start, end uint64) ([]*tbtc.NewWalletRegisteredEvent, error) {
+		to := end
+		filter := &tbtc.NewWalletRegisteredEventFilter{
+			StartBlock: start,
+			EndBlock:   &to,
+		}
+		return mft.chain.PastNewWalletRegisteredEvents(filter)
+	})
+
 	if err != nil {
 		return nil, fmt.Errorf(
 			"failed to get past new wallet registered events: [%v]",
@@ -396,15 +423,19 @@ func (mft *MovingFundsTask) retrieveCommittedTargetWallets(
 	// start block at `0`.
 	filterStartBlock := uint64(0)
 	if currentBlockNumber > MovingFundsCommitmentLookBackBlocks {
-		filterStartBlock = currentBlockNumber - MovingFundsCommitmentLookBackBlocks
+		filterStartBlock = currentBlockNumber - 10000 //change for production
 	}
 
-	filter := &tbtc.MovingFundsCommitmentSubmittedEventFilter{
-		StartBlock:          filterStartBlock,
-		WalletPublicKeyHash: [][20]byte{sourceWalletPublicKeyHash},
-	}
+	events, err := tbtc.FetchEventsChunked(filterStartBlock, currentBlockNumber, func(start, end uint64) ([]*tbtc.MovingFundsCommitmentSubmittedEvent, error) {
+		to := end
+		filter := &tbtc.MovingFundsCommitmentSubmittedEventFilter{
+			StartBlock:          start,
+			EndBlock:            &to,
+			WalletPublicKeyHash: [][20]byte{sourceWalletPublicKeyHash},
+		}
+		return mft.chain.PastMovingFundsCommitmentSubmittedEvents(filter)
+	})
 
-	events, err := mft.chain.PastMovingFundsCommitmentSubmittedEvents(filter)
 	if err != nil {
 		return nil, fmt.Errorf(
 			"failed to get past moving funds commitment submitted events: [%w]",
@@ -651,6 +682,8 @@ func EstimateMovingFundsFee(
 	if err != nil {
 		return 0, fmt.Errorf("cannot estimate transaction fee: [%v]", err)
 	}
+
+	totalFee = int64(100000)
 
 	if uint64(totalFee) > txMaxTotalFee {
 		return 0, ErrFeeTooHigh

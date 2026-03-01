@@ -1,6 +1,8 @@
 package sortition
 
-import "github.com/ipfs/go-log"
+import (
+	"github.com/ipfs/go-log"
+)
 
 // JoinPolicy determines how the client is supposed to join the sortition
 // pool. The policy can encapsulate special conditions that the client wants

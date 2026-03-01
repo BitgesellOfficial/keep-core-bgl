@@ -39,9 +39,9 @@ func (c *Config) resolveElectrum(rng *rand.Rand) error {
 		return nil
 	}
 
-	// For unknown and regtest networks we don't expect the Electrum configs to be
+	// For unknown and developer networks we don't expect the Electrum configs to be
 	// embedded in the client. The user should configure it in the config file.
-	if network == bitcoin.Regtest || network == bitcoin.Unknown {
+	if network == bitcoin.Developer || network == bitcoin.Unknown {
 		logger.Warnf(
 			"Electrum configs were not configured for [%s] network; "+
 				"see bitcoin section in configuration",

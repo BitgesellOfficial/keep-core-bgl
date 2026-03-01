@@ -38,8 +38,8 @@ npm_tbtc_package := @keep-network/tbtc-v2
 #   make local local_threshold_path=/other/path/threshold
 local_beacon_path := ./solidity/random-beacon
 local_ecdsa_path := ./solidity/ecdsa
-local_threshold_path := ../../threshold-network/solidity-contracts
-local_tbtc_path := ../tbtc-v2/solidity
+local_threshold_path := ./solidity/solidity-contracts
+local_tbtc_path := ./solidity/tbtc-v2
 
 # Working directory where contracts artifacts should be stored.
 contracts_dir := tmp/contracts
@@ -67,7 +67,7 @@ $(eval destination_dir := ${contracts_dir}/local/${npm_package_name})
 @rm -rf ${destination_dir}
 @mkdir -p ${destination_dir}
 $(info Fetching local package ${module} from path ${local_solidity_path})
-rsync -a $(local_solidity_path)/deployments/development/ ${destination_dir}/artifacts
+rsync -a $(local_solidity_path)/deployments/mainnet/ ${destination_dir}/artifacts
 endef
 
 get_artifacts:

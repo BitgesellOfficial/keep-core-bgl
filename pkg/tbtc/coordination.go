@@ -25,7 +25,7 @@ import (
 const (
 	// coordinationFrequencyBlocks is the number of blocks between two
 	// consecutive coordination windows.
-	coordinationFrequencyBlocks = 900
+	coordinationFrequencyBlocks = 50
 	// coordinationActivePhaseDurationBlocks is the number of blocks in the
 	// active phase of the coordination window. The active phase is the
 	// phase during which the communication between the coordination leader and
@@ -537,17 +537,14 @@ func (ce *coordinationExecutor) getActionsChecklist(
 
 	var actions []WalletActionType
 
-	// Redemption action is a priority action and should be checked on every
+	// Redemption and DepositSweep action are priority actions and should be checked on every
 	// coordination window.
 	actions = append(actions, ActionRedemption)
+	actions = append(actions, ActionDepositSweep)
 
 	// Other actions should be checked with a lower frequency. The default
 	// frequency is every 4 coordination windows.
 	frequencyWindows := uint64(4)
-
-	if windowIndex%frequencyWindows == 0 {
-		actions = append(actions, ActionDepositSweep)
-	}
 
 	if windowIndex%frequencyWindows == 0 {
 		actions = append(actions, ActionMovedFundsSweep)

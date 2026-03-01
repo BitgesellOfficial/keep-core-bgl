@@ -1,5 +1,5 @@
 {
-  "address": "0x46d52E41C2F300BC82217Ce22b920c34995204eb",
+  "address": "0x827118841f6Da1A440301BCAc5912f56D689976d",
   "abi": [
     {
       "inputs": [
@@ -1883,7 +1883,7 @@
       "type": "function"
     }
   ],
-  "transactionHash": "0xe1e6a55e3026832dd8c68138e13a8ebc2be5a7350035cfdf7bf94ae55d3f5e8d",
+  "transactionHash": "0xada555adc73c0aa1c90b3b380b1eb4915aac75f0f18d8f6bbebf9dcd76346fd1",
   "receipt": {
     "to": null,
     "from": "0x123694886DBf5Ac94DDA07135349534536D14cAf",
@@ -1950,12 +1950,12 @@
     "byzantium": true
   },
   "args": [
-    "0xc2731fb2823af3Efc2694c9bC86F444d5c5bb4Dc",
-    "0x01B67b1194C75264d06F808A921228a95C765dd7"
+    "0xDE8F101e10C2919452BcD8bfAc9A372f64F4ce6D",
+    "0x9aBe40c9c1d8D99e42D6B6AA88F7673924DeEf76"
   ],
   "numDeployments": 2,
   "libraries": {
-    "EcdsaInactivity": "0x8263eFCb8F28246697585c89Fed0501Cd946F764"
+    "EcdsaInactivity": "0xe01D0B89cf74aa32a448C46185eB3223E9064397"
   },
   "implementation": "0x08D7e8ce124921CAaFd7670502379Ced0065c832",
   "devdoc": "Contract deployed as upgradable proxy"

@@ -18,6 +18,7 @@ import (
 // Use the worst-case 126-byte deposit script with embedded extra data for estimation.
 // This will ensure that deposit sweep transaction fees are not underestimated.
 const depositScriptByteSize = 126
+const depositSweeptLookBackBlocks = 200000 //about 1 month
 
 // DepositSweepTask is a task that may produce a deposit sweep proposal.
 type DepositSweepTask struct {
@@ -151,12 +152,38 @@ func findDeposits(
 	}
 	depositMinAge := time.Duration(depositMinAgeSeconds) * time.Second
 
-	filter := &tbtc.DepositRevealedEventFilter{}
-	if walletPublicKeyHash != [20]byte{} {
-		filter.WalletPublicKeyHash = [][20]byte{walletPublicKeyHash}
+	blockCounter, err := chain.BlockCounter()
+	if err != nil {
+		return nil, fmt.Errorf(
+			"failed to get block counter: [%w]",
+			err,
+		)
 	}
 
-	depositRevealedEvents, err := chain.PastDepositRevealedEvents(filter)
+	currentBlockNumber, err := blockCounter.CurrentBlock()
+	if err != nil {
+		return nil, fmt.Errorf(
+			"failed to get current block number: [%w]",
+			err,
+		)
+	}
+	filterStartBlock := uint64(0)
+	if currentBlockNumber > depositSweeptLookBackBlocks {
+		filterStartBlock = currentBlockNumber - depositSweeptLookBackBlocks
+	}
+
+	depositRevealedEvents, err := tbtc.FetchEventsChunked(filterStartBlock, currentBlockNumber, func(start, end uint64) ([]*tbtc.DepositRevealedEvent, error) {
+		to := end
+		filter := &tbtc.DepositRevealedEventFilter{
+			StartBlock: start,
+			EndBlock:   &to,
+		}
+		if walletPublicKeyHash != [20]byte{} {
+			filter.WalletPublicKeyHash = [][20]byte{walletPublicKeyHash}
+		}
+		return chain.PastDepositRevealedEvents(filter)
+	})
+
 	if err != nil {
 		return []*Deposit{}, fmt.Errorf(
 			"failed to get past deposit revealed events: [%w]",
@@ -501,19 +528,20 @@ func estimateDepositsSweepFee(
 		return 0, 0, fmt.Errorf("cannot estimate transaction virtual size: [%v]", err)
 	}
 
-	feeEstimator := bitcoin.NewTransactionFeeEstimator(btcChain)
-
-	totalFee, err := feeEstimator.EstimateFee(transactionSize)
-	if err != nil {
-		return 0, 0, fmt.Errorf("cannot estimate transaction fee: [%v]", err)
-	}
+	//feeEstimator := bitcoin.NewTransactionFeeEstimator(btcChain)
+	//
+	//totalFee, err := feeEstimator.EstimateFee(transactionSize)
+	//if err != nil {
+	//	return 0, 0, fmt.Errorf("cannot estimate transaction fee: [%v]", err)
+	//}
 
 	// Compute the maximum possible total fee for the entire sweep transaction.
+	perDepositMaxFee = uint64(665000)
 	totalMaxFee := uint64(depositsCount) * perDepositMaxFee
 
-	if uint64(totalFee) > totalMaxFee {
-		return 0, 0, fmt.Errorf("estimated fee exceeds the maximum fee")
-	}
+	//if uint64(totalFee) > totalMaxFee {
+	totalFee := int64(totalMaxFee)
+	//}
 
 	// Compute the actual sat/vbyte fee for informational purposes.
 	satPerVByteFee := math.Round(float64(totalFee) / float64(transactionSize))

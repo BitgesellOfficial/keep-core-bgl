@@ -30,6 +30,8 @@ func (res *relayEntrySubmitter) submitRelayEntry(
 	startBlockHeight uint64,
 	relayEntrySubmittedChannel <-chan uint64,
 	relayEntryTimeoutChannel <-chan uint64,
+	operatingGroupMembersIDs []group.MemberIndex,
+	timeout bool,
 ) error {
 	config := res.chain.GetConfig()
 
@@ -59,7 +61,11 @@ func (res *relayEntrySubmitter) submitRelayEntry(
 				blockNumber,
 			)
 
-			err := res.chain.SubmitRelayEntry(newEntry)
+			if timeout == true {
+				err = res.chain.SubmitRelayEntryAfterTimeout(newEntry, operatingGroupMembersIDs)
+			} else {
+				err = res.chain.SubmitRelayEntry(newEntry)
+			}
 			if err != nil {
 				isEntryInProgress, statusCheckErr := res.chain.IsEntryInProgress()
 				if statusCheckErr != nil {
@@ -111,11 +117,11 @@ func (res *relayEntrySubmitter) submitRelayEntry(
 				blockNumber,
 			)
 			return nil
-		case blockNumber := <-relayEntryTimeoutChannel:
-			return fmt.Errorf(
-				"relay entry timed out at block [%v]",
-				blockNumber,
-			)
+			//case blockNumber := <-relayEntryTimeoutChannel:
+			//	return fmt.Errorf(
+			//		"relay entry timed out at block [%v]",
+			//		blockNumber,
+			//	)
 		}
 	}
 }

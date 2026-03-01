@@ -97,7 +97,7 @@ type WalletProposalValidatorRedemptionProposal struct {
 
 // WalletProposalValidatorMetaData contains all meta data concerning the WalletProposalValidator contract.
 var WalletProposalValidatorMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[{\"internalType\":\"contractBridge\",\"name\":\"_bridge\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"DEPOSIT_MIN_AGE\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"DEPOSIT_REFUND_SAFETY_MARGIN\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"DEPOSIT_SWEEP_MAX_SIZE\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"REDEMPTION_MAX_SIZE\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"REDEMPTION_REQUEST_MIN_AGE\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"REDEMPTION_REQUEST_TIMEOUT_SAFETY_MARGIN\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"bridge\",\"outputs\":[{\"internalType\":\"contractBridge\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"components\":[{\"internalType\":\"bytes32\",\"name\":\"fundingTxHash\",\"type\":\"bytes32\"},{\"internalType\":\"uint32\",\"name\":\"fundingOutputIndex\",\"type\":\"uint32\"}],\"internalType\":\"structWalletProposalValidator.DepositKey[]\",\"name\":\"depositsKeys\",\"type\":\"tuple[]\"},{\"internalType\":\"uint256\",\"name\":\"sweepTxFee\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"depositsRevealBlocks\",\"type\":\"uint256[]\"}],\"internalType\":\"structWalletProposalValidator.DepositSweepProposal\",\"name\":\"proposal\",\"type\":\"tuple\"},{\"components\":[{\"components\":[{\"internalType\":\"bytes4\",\"name\":\"version\",\"type\":\"bytes4\"},{\"internalType\":\"bytes\",\"name\":\"inputVector\",\"type\":\"bytes\"},{\"internalType\":\"bytes\",\"name\":\"outputVector\",\"type\":\"bytes\"},{\"internalType\":\"bytes4\",\"name\":\"locktime\",\"type\":\"bytes4\"}],\"internalType\":\"structBitcoinTx.Info\",\"name\":\"fundingTx\",\"type\":\"tuple\"},{\"internalType\":\"bytes8\",\"name\":\"blindingFactor\",\"type\":\"bytes8\"},{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes20\",\"name\":\"refundPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes4\",\"name\":\"refundLocktime\",\"type\":\"bytes4\"}],\"internalType\":\"structWalletProposalValidator.DepositExtraInfo[]\",\"name\":\"depositsExtraInfo\",\"type\":\"tuple[]\"}],\"name\":\"validateDepositSweepProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes\",\"name\":\"message\",\"type\":\"bytes\"}],\"internalType\":\"structWalletProposalValidator.HeartbeatProposal\",\"name\":\"proposal\",\"type\":\"tuple\"}],\"name\":\"validateHeartbeatProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes32\",\"name\":\"movingFundsTxHash\",\"type\":\"bytes32\"},{\"internalType\":\"uint32\",\"name\":\"movingFundsTxOutputIndex\",\"type\":\"uint32\"},{\"internalType\":\"uint256\",\"name\":\"movedFundsSweepTxFee\",\"type\":\"uint256\"}],\"internalType\":\"structWalletProposalValidator.MovedFundsSweepProposal\",\"name\":\"proposal\",\"type\":\"tuple\"}],\"name\":\"validateMovedFundsSweepProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes20[]\",\"name\":\"targetWallets\",\"type\":\"bytes20[]\"},{\"internalType\":\"uint256\",\"name\":\"movingFundsTxFee\",\"type\":\"uint256\"}],\"internalType\":\"structWalletProposalValidator.MovingFundsProposal\",\"name\":\"proposal\",\"type\":\"tuple\"},{\"components\":[{\"internalType\":\"bytes32\",\"name\":\"txHash\",\"type\":\"bytes32\"},{\"internalType\":\"uint32\",\"name\":\"txOutputIndex\",\"type\":\"uint32\"},{\"internalType\":\"uint64\",\"name\":\"txOutputValue\",\"type\":\"uint64\"}],\"internalType\":\"structBitcoinTx.UTXO\",\"name\":\"walletMainUtxo\",\"type\":\"tuple\"}],\"name\":\"validateMovingFundsProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes[]\",\"name\":\"redeemersOutputScripts\",\"type\":\"bytes[]\"},{\"internalType\":\"uint256\",\"name\":\"redemptionTxFee\",\"type\":\"uint256\"}],\"internalType\":\"structWalletProposalValidator.RedemptionProposal\",\"name\":\"proposal\",\"type\":\"tuple\"}],\"name\":\"validateRedemptionProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
+	ABI: "[{\"inputs\":[{\"internalType\":\"contractBridge\",\"name\":\"_bridge\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"depositMinAge\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"depositRefundSafetyMargin\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"depositSweepMaxSize\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"redemptionMaxSize\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"redemptionRequestMinAge\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"redemptionRequestTimeoutSafetyMargin\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"bridge\",\"outputs\":[{\"internalType\":\"contractBridge\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"components\":[{\"internalType\":\"bytes32\",\"name\":\"fundingTxHash\",\"type\":\"bytes32\"},{\"internalType\":\"uint32\",\"name\":\"fundingOutputIndex\",\"type\":\"uint32\"}],\"internalType\":\"structWalletProposalValidator.DepositKey[]\",\"name\":\"depositsKeys\",\"type\":\"tuple[]\"},{\"internalType\":\"uint256\",\"name\":\"sweepTxFee\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"depositsRevealBlocks\",\"type\":\"uint256[]\"}],\"internalType\":\"structWalletProposalValidator.DepositSweepProposal\",\"name\":\"proposal\",\"type\":\"tuple\"},{\"components\":[{\"components\":[{\"internalType\":\"bytes4\",\"name\":\"version\",\"type\":\"bytes4\"},{\"internalType\":\"bytes\",\"name\":\"inputVector\",\"type\":\"bytes\"},{\"internalType\":\"bytes\",\"name\":\"outputVector\",\"type\":\"bytes\"},{\"internalType\":\"bytes4\",\"name\":\"locktime\",\"type\":\"bytes4\"}],\"internalType\":\"structBitcoinTx.Info\",\"name\":\"fundingTx\",\"type\":\"tuple\"},{\"internalType\":\"bytes8\",\"name\":\"blindingFactor\",\"type\":\"bytes8\"},{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes20\",\"name\":\"refundPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes4\",\"name\":\"refundLocktime\",\"type\":\"bytes4\"}],\"internalType\":\"structWalletProposalValidator.DepositExtraInfo[]\",\"name\":\"depositsExtraInfo\",\"type\":\"tuple[]\"}],\"name\":\"validateDepositSweepProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes\",\"name\":\"message\",\"type\":\"bytes\"}],\"internalType\":\"structWalletProposalValidator.HeartbeatProposal\",\"name\":\"proposal\",\"type\":\"tuple\"}],\"name\":\"validateHeartbeatProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes32\",\"name\":\"movingFundsTxHash\",\"type\":\"bytes32\"},{\"internalType\":\"uint32\",\"name\":\"movingFundsTxOutputIndex\",\"type\":\"uint32\"},{\"internalType\":\"uint256\",\"name\":\"movedFundsSweepTxFee\",\"type\":\"uint256\"}],\"internalType\":\"structWalletProposalValidator.MovedFundsSweepProposal\",\"name\":\"proposal\",\"type\":\"tuple\"}],\"name\":\"validateMovedFundsSweepProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes20[]\",\"name\":\"targetWallets\",\"type\":\"bytes20[]\"},{\"internalType\":\"uint256\",\"name\":\"movingFundsTxFee\",\"type\":\"uint256\"}],\"internalType\":\"structWalletProposalValidator.MovingFundsProposal\",\"name\":\"proposal\",\"type\":\"tuple\"},{\"components\":[{\"internalType\":\"bytes32\",\"name\":\"txHash\",\"type\":\"bytes32\"},{\"internalType\":\"uint32\",\"name\":\"txOutputIndex\",\"type\":\"uint32\"},{\"internalType\":\"uint64\",\"name\":\"txOutputValue\",\"type\":\"uint64\"}],\"internalType\":\"structBitcoinTx.UTXO\",\"name\":\"walletMainUtxo\",\"type\":\"tuple\"}],\"name\":\"validateMovingFundsProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"bytes20\",\"name\":\"walletPubKeyHash\",\"type\":\"bytes20\"},{\"internalType\":\"bytes[]\",\"name\":\"redeemersOutputScripts\",\"type\":\"bytes[]\"},{\"internalType\":\"uint256\",\"name\":\"redemptionTxFee\",\"type\":\"uint256\"}],\"internalType\":\"structWalletProposalValidator.RedemptionProposal\",\"name\":\"proposal\",\"type\":\"tuple\"}],\"name\":\"validateRedemptionProposal\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]",
 }
 
 // WalletProposalValidatorABI is the input ABI used to generate the binding from.
@@ -246,12 +246,12 @@ func (_WalletProposalValidator *WalletProposalValidatorTransactorRaw) Transact(o
 	return _WalletProposalValidator.Contract.contract.Transact(opts, method, params...)
 }
 
-// DEPOSITMINAGE is a free data retrieval call binding the contract method 0x6b562cec.
+// DepositMinAge is a free data retrieval call binding the contract method 0x6b562cec.
 //
-// Solidity: function DEPOSIT_MIN_AGE() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorCaller) DEPOSITMINAGE(opts *bind.CallOpts) (uint32, error) {
+// Solidity: function depositMinAge() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorCaller) DepositMinAge(opts *bind.CallOpts) (uint32, error) {
 	var out []interface{}
-	err := _WalletProposalValidator.contract.Call(opts, &out, "DEPOSIT_MIN_AGE")
+	err := _WalletProposalValidator.contract.Call(opts, &out, "depositMinAge")
 
 	if err != nil {
 		return *new(uint32), err
@@ -263,26 +263,26 @@ func (_WalletProposalValidator *WalletProposalValidatorCaller) DEPOSITMINAGE(opt
 
 }
 
-// DEPOSITMINAGE is a free data retrieval call binding the contract method 0x6b562cec.
+// DepositMinAge is a free data retrieval call binding the contract method 0x6b562cec.
 //
-// Solidity: function DEPOSIT_MIN_AGE() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorSession) DEPOSITMINAGE() (uint32, error) {
-	return _WalletProposalValidator.Contract.DEPOSITMINAGE(&_WalletProposalValidator.CallOpts)
+// Solidity: function depositMinAge() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorSession) DepositMinAge() (uint32, error) {
+	return _WalletProposalValidator.Contract.DepositMinAge(&_WalletProposalValidator.CallOpts)
 }
 
-// DEPOSITMINAGE is a free data retrieval call binding the contract method 0x6b562cec.
+// DepositMinAge is a free data retrieval call binding the contract method 0x6b562cec.
 //
-// Solidity: function DEPOSIT_MIN_AGE() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorCallerSession) DEPOSITMINAGE() (uint32, error) {
-	return _WalletProposalValidator.Contract.DEPOSITMINAGE(&_WalletProposalValidator.CallOpts)
+// Solidity: function depositMinAge() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorCallerSession) DepositMinAge() (uint32, error) {
+	return _WalletProposalValidator.Contract.DepositMinAge(&_WalletProposalValidator.CallOpts)
 }
 
-// DEPOSITREFUNDSAFETYMARGIN is a free data retrieval call binding the contract method 0x765f28f9.
+// DepositRefundSafetyMargin is a free data retrieval call binding the contract method 0x765f28f9.
 //
-// Solidity: function DEPOSIT_REFUND_SAFETY_MARGIN() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorCaller) DEPOSITREFUNDSAFETYMARGIN(opts *bind.CallOpts) (uint32, error) {
+// Solidity: function depositRefundSafetyMargin() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorCaller) DepositRefundSafetyMargin(opts *bind.CallOpts) (uint32, error) {
 	var out []interface{}
-	err := _WalletProposalValidator.contract.Call(opts, &out, "DEPOSIT_REFUND_SAFETY_MARGIN")
+	err := _WalletProposalValidator.contract.Call(opts, &out, "depositRefundSafetyMargin")
 
 	if err != nil {
 		return *new(uint32), err
@@ -294,26 +294,26 @@ func (_WalletProposalValidator *WalletProposalValidatorCaller) DEPOSITREFUNDSAFE
 
 }
 
-// DEPOSITREFUNDSAFETYMARGIN is a free data retrieval call binding the contract method 0x765f28f9.
+// DepositRefundSafetyMargin is a free data retrieval call binding the contract method 0x765f28f9.
 //
-// Solidity: function DEPOSIT_REFUND_SAFETY_MARGIN() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorSession) DEPOSITREFUNDSAFETYMARGIN() (uint32, error) {
-	return _WalletProposalValidator.Contract.DEPOSITREFUNDSAFETYMARGIN(&_WalletProposalValidator.CallOpts)
+// Solidity: function depositRefundSafetyMargin() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorSession) DepositRefundSafetyMargin() (uint32, error) {
+	return _WalletProposalValidator.Contract.DepositRefundSafetyMargin(&_WalletProposalValidator.CallOpts)
 }
 
-// DEPOSITREFUNDSAFETYMARGIN is a free data retrieval call binding the contract method 0x765f28f9.
+// DepositRefundSafetyMargin is a free data retrieval call binding the contract method 0x765f28f9.
 //
-// Solidity: function DEPOSIT_REFUND_SAFETY_MARGIN() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorCallerSession) DEPOSITREFUNDSAFETYMARGIN() (uint32, error) {
-	return _WalletProposalValidator.Contract.DEPOSITREFUNDSAFETYMARGIN(&_WalletProposalValidator.CallOpts)
+// Solidity: function depositRefundSafetyMargin() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorCallerSession) DepositRefundSafetyMargin() (uint32, error) {
+	return _WalletProposalValidator.Contract.DepositRefundSafetyMargin(&_WalletProposalValidator.CallOpts)
 }
 
-// DEPOSITSWEEPMAXSIZE is a free data retrieval call binding the contract method 0x996a756b.
+// DepositSweepMaxSize is a free data retrieval call binding the contract method 0x996a756b.
 //
-// Solidity: function DEPOSIT_SWEEP_MAX_SIZE() view returns(uint16)
-func (_WalletProposalValidator *WalletProposalValidatorCaller) DEPOSITSWEEPMAXSIZE(opts *bind.CallOpts) (uint16, error) {
+// Solidity: function depositSweepMaxSize() view returns(uint16)
+func (_WalletProposalValidator *WalletProposalValidatorCaller) DepositSweepMaxSize(opts *bind.CallOpts) (uint16, error) {
 	var out []interface{}
-	err := _WalletProposalValidator.contract.Call(opts, &out, "DEPOSIT_SWEEP_MAX_SIZE")
+	err := _WalletProposalValidator.contract.Call(opts, &out, "depositSweepMaxSize")
 
 	if err != nil {
 		return *new(uint16), err
@@ -325,26 +325,26 @@ func (_WalletProposalValidator *WalletProposalValidatorCaller) DEPOSITSWEEPMAXSI
 
 }
 
-// DEPOSITSWEEPMAXSIZE is a free data retrieval call binding the contract method 0x996a756b.
+// DepositSweepMaxSize is a free data retrieval call binding the contract method 0x996a756b.
 //
-// Solidity: function DEPOSIT_SWEEP_MAX_SIZE() view returns(uint16)
-func (_WalletProposalValidator *WalletProposalValidatorSession) DEPOSITSWEEPMAXSIZE() (uint16, error) {
-	return _WalletProposalValidator.Contract.DEPOSITSWEEPMAXSIZE(&_WalletProposalValidator.CallOpts)
+// Solidity: function depositSweepMaxSize() view returns(uint16)
+func (_WalletProposalValidator *WalletProposalValidatorSession) DepositSweepMaxSize() (uint16, error) {
+	return _WalletProposalValidator.Contract.DepositSweepMaxSize(&_WalletProposalValidator.CallOpts)
 }
 
-// DEPOSITSWEEPMAXSIZE is a free data retrieval call binding the contract method 0x996a756b.
+// DepositSweepMaxSize is a free data retrieval call binding the contract method 0x996a756b.
 //
-// Solidity: function DEPOSIT_SWEEP_MAX_SIZE() view returns(uint16)
-func (_WalletProposalValidator *WalletProposalValidatorCallerSession) DEPOSITSWEEPMAXSIZE() (uint16, error) {
-	return _WalletProposalValidator.Contract.DEPOSITSWEEPMAXSIZE(&_WalletProposalValidator.CallOpts)
+// Solidity: function depositSweepMaxSize() view returns(uint16)
+func (_WalletProposalValidator *WalletProposalValidatorCallerSession) DepositSweepMaxSize() (uint16, error) {
+	return _WalletProposalValidator.Contract.DepositSweepMaxSize(&_WalletProposalValidator.CallOpts)
 }
 
-// REDEMPTIONMAXSIZE is a free data retrieval call binding the contract method 0xe0276b26.
+// RedemptionMaxSize is a free data retrieval call binding the contract method 0xe0276b26.
 //
-// Solidity: function REDEMPTION_MAX_SIZE() view returns(uint16)
-func (_WalletProposalValidator *WalletProposalValidatorCaller) REDEMPTIONMAXSIZE(opts *bind.CallOpts) (uint16, error) {
+// Solidity: function redemptionMaxSize() view returns(uint16)
+func (_WalletProposalValidator *WalletProposalValidatorCaller) RedemptionMaxSize(opts *bind.CallOpts) (uint16, error) {
 	var out []interface{}
-	err := _WalletProposalValidator.contract.Call(opts, &out, "REDEMPTION_MAX_SIZE")
+	err := _WalletProposalValidator.contract.Call(opts, &out, "redemptionMaxSize")
 
 	if err != nil {
 		return *new(uint16), err
@@ -356,26 +356,26 @@ func (_WalletProposalValidator *WalletProposalValidatorCaller) REDEMPTIONMAXSIZE
 
 }
 
-// REDEMPTIONMAXSIZE is a free data retrieval call binding the contract method 0xe0276b26.
+// RedemptionMaxSize is a free data retrieval call binding the contract method 0xe0276b26.
 //
-// Solidity: function REDEMPTION_MAX_SIZE() view returns(uint16)
-func (_WalletProposalValidator *WalletProposalValidatorSession) REDEMPTIONMAXSIZE() (uint16, error) {
-	return _WalletProposalValidator.Contract.REDEMPTIONMAXSIZE(&_WalletProposalValidator.CallOpts)
+// Solidity: function redemptionMaxSize() view returns(uint16)
+func (_WalletProposalValidator *WalletProposalValidatorSession) RedemptionMaxSize() (uint16, error) {
+	return _WalletProposalValidator.Contract.RedemptionMaxSize(&_WalletProposalValidator.CallOpts)
 }
 
-// REDEMPTIONMAXSIZE is a free data retrieval call binding the contract method 0xe0276b26.
+// RedemptionMaxSize is a free data retrieval call binding the contract method 0xe0276b26.
 //
-// Solidity: function REDEMPTION_MAX_SIZE() view returns(uint16)
-func (_WalletProposalValidator *WalletProposalValidatorCallerSession) REDEMPTIONMAXSIZE() (uint16, error) {
-	return _WalletProposalValidator.Contract.REDEMPTIONMAXSIZE(&_WalletProposalValidator.CallOpts)
+// Solidity: function redemptionMaxSize() view returns(uint16)
+func (_WalletProposalValidator *WalletProposalValidatorCallerSession) RedemptionMaxSize() (uint16, error) {
+	return _WalletProposalValidator.Contract.RedemptionMaxSize(&_WalletProposalValidator.CallOpts)
 }
 
-// REDEMPTIONREQUESTMINAGE is a free data retrieval call binding the contract method 0xd09520f7.
+// RedemptionRequestMinAge is a free data retrieval call binding the contract method 0xd09520f7.
 //
-// Solidity: function REDEMPTION_REQUEST_MIN_AGE() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorCaller) REDEMPTIONREQUESTMINAGE(opts *bind.CallOpts) (uint32, error) {
+// Solidity: function redemptionRequestMinAge() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorCaller) RedemptionRequestMinAge(opts *bind.CallOpts) (uint32, error) {
 	var out []interface{}
-	err := _WalletProposalValidator.contract.Call(opts, &out, "REDEMPTION_REQUEST_MIN_AGE")
+	err := _WalletProposalValidator.contract.Call(opts, &out, "redemptionRequestMinAge")
 
 	if err != nil {
 		return *new(uint32), err
@@ -387,26 +387,26 @@ func (_WalletProposalValidator *WalletProposalValidatorCaller) REDEMPTIONREQUEST
 
 }
 
-// REDEMPTIONREQUESTMINAGE is a free data retrieval call binding the contract method 0xd09520f7.
+// RedemptionRequestMinAge is a free data retrieval call binding the contract method 0xd09520f7.
 //
-// Solidity: function REDEMPTION_REQUEST_MIN_AGE() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorSession) REDEMPTIONREQUESTMINAGE() (uint32, error) {
-	return _WalletProposalValidator.Contract.REDEMPTIONREQUESTMINAGE(&_WalletProposalValidator.CallOpts)
+// Solidity: function redemptionRequestMinAge() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorSession) RedemptionRequestMinAge() (uint32, error) {
+	return _WalletProposalValidator.Contract.RedemptionRequestMinAge(&_WalletProposalValidator.CallOpts)
 }
 
-// REDEMPTIONREQUESTMINAGE is a free data retrieval call binding the contract method 0xd09520f7.
+// RedemptionRequestMinAge is a free data retrieval call binding the contract method 0xd09520f7.
 //
-// Solidity: function REDEMPTION_REQUEST_MIN_AGE() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorCallerSession) REDEMPTIONREQUESTMINAGE() (uint32, error) {
-	return _WalletProposalValidator.Contract.REDEMPTIONREQUESTMINAGE(&_WalletProposalValidator.CallOpts)
+// Solidity: function redemptionRequestMinAge() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorCallerSession) RedemptionRequestMinAge() (uint32, error) {
+	return _WalletProposalValidator.Contract.RedemptionRequestMinAge(&_WalletProposalValidator.CallOpts)
 }
 
-// REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN is a free data retrieval call binding the contract method 0x0538ac1b.
+// RedemptionRequestTimeoutSafetyMargin is a free data retrieval call binding the contract method 0x0538ac1b.
 //
-// Solidity: function REDEMPTION_REQUEST_TIMEOUT_SAFETY_MARGIN() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorCaller) REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN(opts *bind.CallOpts) (uint32, error) {
+// Solidity: function redemptionRequestTimeoutSafetyMargin() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorCaller) RedemptionRequestTimeoutSafetyMargin(opts *bind.CallOpts) (uint32, error) {
 	var out []interface{}
-	err := _WalletProposalValidator.contract.Call(opts, &out, "REDEMPTION_REQUEST_TIMEOUT_SAFETY_MARGIN")
+	err := _WalletProposalValidator.contract.Call(opts, &out, "redemptionRequestTimeoutSafetyMargin")
 
 	if err != nil {
 		return *new(uint32), err
@@ -418,18 +418,18 @@ func (_WalletProposalValidator *WalletProposalValidatorCaller) REDEMPTIONREQUEST
 
 }
 
-// REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN is a free data retrieval call binding the contract method 0x0538ac1b.
+// RedemptionRequestTimeoutSafetyMargin is a free data retrieval call binding the contract method 0x0538ac1b.
 //
-// Solidity: function REDEMPTION_REQUEST_TIMEOUT_SAFETY_MARGIN() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorSession) REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN() (uint32, error) {
-	return _WalletProposalValidator.Contract.REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN(&_WalletProposalValidator.CallOpts)
+// Solidity: function redemptionRequestTimeoutSafetyMargin() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorSession) RedemptionRequestTimeoutSafetyMargin() (uint32, error) {
+	return _WalletProposalValidator.Contract.RedemptionRequestTimeoutSafetyMargin(&_WalletProposalValidator.CallOpts)
 }
 
-// REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN is a free data retrieval call binding the contract method 0x0538ac1b.
+// RedemptionRequestTimeoutSafetyMargin is a free data retrieval call binding the contract method 0x0538ac1b.
 //
-// Solidity: function REDEMPTION_REQUEST_TIMEOUT_SAFETY_MARGIN() view returns(uint32)
-func (_WalletProposalValidator *WalletProposalValidatorCallerSession) REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN() (uint32, error) {
-	return _WalletProposalValidator.Contract.REDEMPTIONREQUESTTIMEOUTSAFETYMARGIN(&_WalletProposalValidator.CallOpts)
+// Solidity: function redemptionRequestTimeoutSafetyMargin() view returns(uint32)
+func (_WalletProposalValidator *WalletProposalValidatorCallerSession) RedemptionRequestTimeoutSafetyMargin() (uint32, error) {
+	return _WalletProposalValidator.Contract.RedemptionRequestTimeoutSafetyMargin(&_WalletProposalValidator.CallOpts)
 }
 
 // Bridge is a free data retrieval call binding the contract method 0xe78cea92.

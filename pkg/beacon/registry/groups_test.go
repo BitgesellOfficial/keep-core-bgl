@@ -3,6 +3,7 @@ package registry
 import (
 	"bytes"
 	"encoding/hex"
+	"github.com/keep-network/keep-core/pkg/beacon/dkg/signer"
 	"math/big"
 	"reflect"
 	"testing"
@@ -15,7 +16,6 @@ import (
 	bn256 "github.com/ethereum/go-ethereum/crypto/bn256/cloudflare"
 
 	"github.com/keep-network/keep-common/pkg/persistence"
-	"github.com/keep-network/keep-core/pkg/beacon/dkg"
 	"github.com/keep-network/keep-core/pkg/beacon/event"
 	"github.com/keep-network/keep-core/pkg/protocol/group"
 	"github.com/keep-network/keep-core/pkg/subscription"
@@ -30,28 +30,28 @@ var (
 	groupPublicKeyShares = make(map[group.MemberIndex]*bn256.G2)
 	groupOperators       = []chain.Address{"address1", "address2"}
 
-	signer1 = dkg.NewThresholdSigner(
+	signer1 = signer.NewThresholdSigner(
 		group.MemberIndex(1),
 		new(bn256.G2).ScalarBaseMult(big.NewInt(10)),
 		big.NewInt(1),
 		groupPublicKeyShares,
 		groupOperators,
 	)
-	signer2 = dkg.NewThresholdSigner(
+	signer2 = signer.NewThresholdSigner(
 		group.MemberIndex(2),
 		new(bn256.G2).ScalarBaseMult(big.NewInt(20)),
 		big.NewInt(2),
 		groupPublicKeyShares,
 		groupOperators,
 	)
-	signer3 = dkg.NewThresholdSigner(
+	signer3 = signer.NewThresholdSigner(
 		group.MemberIndex(3),
 		new(bn256.G2).ScalarBaseMult(big.NewInt(30)),
 		big.NewInt(3),
 		groupPublicKeyShares,
 		groupOperators,
 	)
-	signer4 = dkg.NewThresholdSigner(
+	signer4 = signer.NewThresholdSigner(
 		group.MemberIndex(3),
 		new(bn256.G2).ScalarBaseMult(big.NewInt(20)),
 		big.NewInt(2),

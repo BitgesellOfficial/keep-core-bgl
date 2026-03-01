@@ -41,6 +41,6 @@ func (n Type) Bitcoin() bitcoin.Network {
 		bitcoin.Unknown,
 		bitcoin.Mainnet,
 		bitcoin.Testnet,
-		bitcoin.Regtest,
+		bitcoin.Developer,
 	}[n]
 }

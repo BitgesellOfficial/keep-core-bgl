@@ -88,9 +88,9 @@ const (
 	Unknown Network = iota
 	Mainnet
 	Testnet
-	Regtest
+	Developer
 )
 
 func (n Network) String() string {
-	return []string{"unknown", "mainnet", "testnet", "regtest"}[n]
+	return []string{"unknown", "mainnet", "testnet", "developer"}[n]
 }

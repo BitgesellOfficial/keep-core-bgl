@@ -313,3 +313,31 @@ func (eppip *enoughPreParamsInPoolPolicy) ShouldJoin() bool {
 	poolSize := eppip.config.PreParamsPoolSize
 	return paramsInPool >= poolSize
 }
+
+func FetchEventsChunked[T any](
+	fromBlock, toBlock uint64,
+	fetch func(start, end uint64) ([]T, error),
+) ([]T, error) {
+	step := uint64(5000)
+
+	var out []T
+	if fromBlock > toBlock {
+		return out, nil
+	}
+
+	for start := fromBlock; start <= toBlock; {
+		end := start + step - 1
+		if end > toBlock {
+			end = toBlock
+		}
+
+		batch, err := fetch(start, end)
+		if err != nil {
+			return nil, fmt.Errorf("fetch [%d..%d]: %w", start, end, err)
+		}
+		out = append(out, batch...)
+		start = end + 1
+
+	}
+	return out, nil
+}

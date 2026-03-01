@@ -3,7 +3,7 @@
   "chainId": "1",
   "contracts": {
     "BLS": {
-      "address": "0x6552059B6eFc6aA4AE3ea45f28ED4D92acE020cD",
+      "address": "0x56959ae95e3af597E95251D5f69ba28F4A117A7d",
       "abi": [
         {
           "inputs": [
@@ -179,7 +179,7 @@
       ]
     },
     "BeaconAuthorization": {
-      "address": "0x632c2d58Ad870fbd4569da0A4E82dDf4B56E83E8",
+      "address": "0xE4b35F7d7e1F348F047cdac4cCDb8ea7bFaB69AC",
       "abi": [
         {
           "anonymous": false,
@@ -353,7 +353,7 @@
       ]
     },
     "BeaconDkg": {
-      "address": "0x024a697788918007592572f7CD020df2bC2ABD84",
+      "address": "0xe8E46Bb573827E12BD7749E7333002ec8076c721",
       "abi": [
         {
           "anonymous": false,
@@ -521,7 +521,7 @@
       ]
     },
     "BeaconDkgValidator": {
-      "address": "0x4EDC83c5C5B0C41A594371485554B95280653f94",
+      "address": "0x90c2F5a99c9d1BD18c523F6632f5A6c17518f4da",
       "abi": [
         {
           "inputs": [
@@ -912,7 +912,7 @@
       ]
     },
     "BeaconInactivity": {
-      "address": "0x67A26f2ebDB2448605936Fe9a5f496cDA7941Ec0",
+      "address": "0x728c36fe772e59173D5FbE230bFd8bD95c531A52",
       "abi": [
         {
           "inputs": [],
@@ -1004,7 +1004,7 @@
       ]
     },
     "BeaconSortitionPool": {
-      "address": "0x4e4cBA3779d56386ED43631b4dCD6d8EacEcBCF6",
+      "address": "0x6D364598eC0e760D9D31812aa562E0BdE2d006ec",
       "abi": [
         {
           "inputs": [
@@ -6237,7 +6237,7 @@
       ]
     },
     "ReimbursementPool": {
-      "address": "0x8adF3f35dBE4026112bCFc078872bcb967732Ea8",
+      "address": "0x06267809b782B52DE2a76157aD5773f280335f78",
       "abi": [
         {
           "inputs": [
@@ -6550,7 +6550,7 @@
       ]
     },
     "T": {
-      "address": "0xCdF7028ceAB81fA0C6971208e83fa7872994beE5",
+      "address": "0x2bA64EFB7A4Ec8983E22A49c81fa216AC33f383A",
       "abi": [
         {
           "inputs": [],
@@ -7327,7 +7327,7 @@
       ]
     },
     "TokenStaking": {
-      "address": "0x01B67b1194C75264d06F808A921228a95C765dd7",
+      "address": "0x9aBe40c9c1d8D99e42D6B6AA88F7673924DeEf76",
       "abi": [
         {
           "inputs": [
