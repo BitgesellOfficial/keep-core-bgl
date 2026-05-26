@@ -5,10 +5,13 @@
 package txscript
 
 import (
+	"io"
 	"math/rand"
+	"os"
 	"testing"
 	"time"
 
+	"github.com/btcsuite/btcd/chaincfg/chainhash"
 	"github.com/btcsuite/btcd/wire"
 	"github.com/davecgh/go-spew/spew"
 )
@@ -51,6 +54,57 @@ func genTestTx() (*wire.MsgTx, error) {
 	}
 
 	return tx, nil
+}
+
+func captureStdout(t *testing.T, f func()) string {
+	t.Helper()
+
+	oldStdout := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("unable to create stdout pipe: %v", err)
+	}
+
+	os.Stdout = w
+	defer func() {
+		os.Stdout = oldStdout
+	}()
+
+	f()
+
+	if err := w.Close(); err != nil {
+		t.Fatalf("unable to close stdout pipe: %v", err)
+	}
+
+	output, err := io.ReadAll(r)
+	if err != nil {
+		t.Fatalf("unable to read stdout pipe: %v", err)
+	}
+
+	return string(output)
+}
+
+func TestSignatureHashFunctionsDoNotWriteStdout(t *testing.T) {
+	var prevHash chainhash.Hash
+	tx := wire.NewMsgTx(2)
+	tx.AddTxIn(wire.NewTxIn(wire.NewOutPoint(&prevHash, 0), nil, nil))
+	tx.AddTxOut(wire.NewTxOut(1000, []byte{OP_TRUE}))
+
+	output := captureStdout(t, func() {
+		sigHashes := NewTxSigHashes(tx)
+
+		if _, err := CalcSignatureHash([]byte{OP_TRUE}, SigHashAll, tx, 0); err != nil {
+			t.Fatalf("unable to calculate signature hash: %v", err)
+		}
+
+		if _, err := CalcWitnessSigHash([]byte{OP_TRUE}, sigHashes, SigHashAll, tx, 0, 1000); err != nil {
+			t.Fatalf("unable to calculate witness signature hash: %v", err)
+		}
+	})
+
+	if output != "" {
+		t.Fatalf("signature hash functions wrote to stdout: %q", output)
+	}
 }
 
 // TestHashCacheAddContainsHashes tests that after items have been added to the
